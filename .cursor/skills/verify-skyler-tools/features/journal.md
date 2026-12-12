@@ -20,6 +20,7 @@ Click **Journal** in the top nav, or open `#journal`. Switch to Notes with the *
 
 ```bash
 npm run verify -- check journal
+npm run verify -- check review
 npm run verify -- shot journal
 npm run verify -- shot journal/notes
 ```
@@ -27,6 +28,8 @@ npm run verify -- shot journal/notes
 Harness: if the welcome is up, click **Load sample trades** (`.wc-sample`); otherwise click `#seedDemo` when the empty state is showing. Then click **Journal**, read `#jsPnl`, click **Notes**.
 
 **Observable end state:** `#journalTitle` is `Trade journal`, Notes shows `#notesPanel` and `#notesNew`, `location.hash` is `#journal/notes`.
+
+The review journey uses a fresh profile, a synthetic historical trade and a long note. It checks partial exits, dates, Undo, and the journal layout at 390, 901 and 1440 CSS pixels.
 
 ## Gotchas
 

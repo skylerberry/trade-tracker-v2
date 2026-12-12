@@ -217,7 +217,7 @@
                         : ` · After hours ends in ${span}`;
             sessEl.dataset.tip = session.detail + countdown;
             const tip = $('instantTip');
-            if (tip && !tip.hidden && tip.__anchor === sessEl) tip.textContent = sessEl.dataset.tip;
+            if (tip && !tip.hidden && tip.__anchor === sessEl) M.setLabel(tip, sessEl.dataset.tip);
         }
         $('dailyZoneTag').title = `${zone} · ${offsetPhrase}`;
         $('dailyClock').title = `${session.detail} · Local time · ${zone} · ${offsetPhrase}`;
@@ -432,9 +432,16 @@
     });
 
     /* ---------- toasts (single surface, polite; undo-first) ---------- */
+    const toastStack = [];
+    function showLatestToast() {
+        const latest = toastStack.at(-1);
+        for (const item of toastStack) {
+            item.el.hidden = item !== latest || !!document.querySelector('#modalRoot .tm-confirm');
+            item.sync();
+        }
+    }
     function toast(msg, { undo, undone = 'Undone', error, ms = 6000 } = {}) {
         const root = $('toastRoot');
-        while (root.children.length >= 3) root.firstElementChild.remove();
         const el = document.createElement('div');
         el.className = 'toast' + (error ? ' error' : '');
         const ic = document.createElement('span');
@@ -443,29 +450,33 @@
         el.appendChild(ic);
         const span = document.createElement('span');
         span.className = 'toast-msg';
-        span.innerHTML = msg; // callers pass escaped content
+        span.innerHTML = msg.replaceAll(' · ', M.separator); // callers pass escaped content
         el.appendChild(span);
         let closed = false;
         let clock = null;
-        let hold = null;
+        const item = { el, sync() {
+            if (closed) return;
+            if (el.hidden || (undoBtn && el.matches(':hover, :focus-within'))) clock.pause();
+            else clock.play();
+        } };
         const close = () => {
-            if (closed) return; closed = true;
-            clock?.cancel();
-            if (hold) clearTimeout(hold);
+            if (closed) return;
+            closed = true;
+            clock.cancel();
             el.classList.add('out');
-            setTimeout(() => el.remove(), 180);
+            setTimeout(() => {
+                el.remove();
+                toastStack.splice(toastStack.indexOf(item), 1);
+                showLatestToast();
+            }, 180);
         };
-        const startClock = (duration) => {
+        const startClock = duration => {
             clock?.cancel();
-            if (hold) { clearTimeout(hold); hold = null; }
-            if (!M.reduceMotion) {
-                clock = timer.animate(
-                    [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
-                    { duration, easing: 'linear', fill: 'forwards' });
-                clock.finished.then(close).catch(() => {});
-            } else {
-                hold = setTimeout(close, duration);
-            }
+            const frames = M.reduceMotion ? [{ opacity: 1 }, { opacity: 1 }]
+                : [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }];
+            clock = timer.animate(frames, { duration, easing: 'linear', fill: 'forwards' });
+            clock.finished.then(close).catch(() => {});
+            showLatestToast();
         };
         let undoBtn = null;
         if (undo) {
@@ -476,10 +487,10 @@
                 if (closed || !undoBtn) return;
                 undoBtn.remove();
                 undoBtn = null;
-                undo();
-                span.innerHTML = undone;
+                const result = undo();
+                span.innerHTML = result === false ? 'Trade changed since this action. Later edits preserved.' : undone;
                 el.classList.remove('error');
-                startClock(2800);
+                startClock(1500);
             });
             el.appendChild(undoBtn);
         }
@@ -490,10 +501,12 @@
         track.appendChild(timer);
         el.appendChild(track);
         root.appendChild(el);
+        toastStack.push(item);
         M.toastEnter(el);
         startClock(ms);
-        el.addEventListener('mouseenter', () => clock?.pause());
-        el.addEventListener('mouseleave', () => clock?.play());
+        for (const event of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+            el.addEventListener(event, () => requestAnimationFrame(item.sync));
+        }
         return close;
     }
 
@@ -524,6 +537,7 @@
 
         const entry = { backdrop, holder, card, opener, closing: false };
         modalStack.push(entry);
+        showLatestToast();
         function close(result) {
             if (entry.closing) return; entry.closing = true;
             closeDatePop();
@@ -532,7 +546,7 @@
             if (isSplash && !modalStack.some((m) => m.card.classList.contains('welcome-card'))) {
                 document.body.classList.remove('is-splash');
             }
-            M.modalExit(card).then(() => { backdrop.remove(); holder.remove(); });
+            M.modalExit(card).then(() => { backdrop.remove(); holder.remove(); showLatestToast(); });
             if (!modalStack.length) document.body.style.overflow = '';
             if (opener && opener.focus) opener.focus();
             if (entry.onClose) entry.onClose(result);
@@ -673,7 +687,7 @@
             tip.classList.remove('is-out');
             current = el;
             tip.__anchor = el;
-            tip.textContent = text;
+            M.setLabel(tip, text);
             tip.hidden = false;
             const rect = el.getBoundingClientRect();
             const gap = 8;
@@ -932,18 +946,18 @@
         $('optionInputs').hidden = !optionMode;
         $('optionDeltaField').hidden = premiumStop;
         $('optionStopPctField').hidden = !premiumStop;
-        $('optionGuidanceBasis').textContent = premiumStop
+        M.setLabel($('optionGuidanceBasis'), premiumStop
             ? 'Underlying entry and stop are optional · they only draw the R map'
-            : 'Delta estimates the premium at your stop';
+            : 'Delta estimates the premium at your stop');
         $('stopLossLabelText').textContent = premiumStop ? 'Stop (optional)' : 'Stop loss';
         $('maxPctLabelText').textContent = optionMode ? 'Max prem %' : 'Max %';
         $('maxPctHelp').textContent = optionMode
             ? 'Caps how much of your account can be committed to option premium. If this limit reduces your risk-based contract count, the original count is shown struck through.'
             : 'Caps how much of your account can go into one position. If this limit reduces your risk-based share count, the original count is shown struck through.';
         $('calcModeContext').dataset.direction = prefs.direction;
-        $('calcModeContextText').textContent = optionMode
+        M.setLabel($('calcModeContextText'), optionMode
             ? `Long ${short ? 'put' : 'call'} · calculator only`
-            : `${short ? 'Short' : 'Long'} shares`;
+            : `${short ? 'Short' : 'Long'} shares`);
         $('optionGuidanceKind').textContent = `Long ${short ? 'puts' : 'calls'} only`;
         $('positionUnitLabel').textContent = optionMode ? 'contracts' : 'shares';
         $('sharesCopyBtn').title = optionMode ? 'Copy contract count' : 'Enter a share count to calculate its risk';
@@ -1025,7 +1039,7 @@
             { key: 'higher', risk: Math.min(100, currentRisk * 2) },
         ];
         const unit = optionMode ? 'contract' : 'share';
-        context.textContent = `Same setup · ${formatRiskValue(maxPct())}% ${optionMode ? 'premium' : 'account'} cap`;
+        M.setLabel(context, `Same setup · ${formatRiskValue(maxPct())}% ${optionMode ? 'premium' : 'account'} cap`);
 
         scenarios.forEach(({ key, risk }) => {
             const button = grid.querySelector(`[data-scenario="${key}"]`);
@@ -1046,7 +1060,7 @@
             button.querySelector('.risk-scenario-position span').textContent = unitText;
             const meta = button.querySelectorAll('.risk-scenario-meta span');
             meta[0].textContent = `${allocation} account`;
-            meta[1].textContent = valid ? `${riskDollars} risk${result.capped ? ' · capped' : ''}` : riskDollars;
+            M.setLabel(meta[1], valid ? `${riskDollars} risk${result.capped ? ' · capped' : ''}` : riskDollars);
             button.setAttribute('aria-label', `${key === 'current' ? 'Current' : key === 'safer' ? 'Lower risk' : 'Higher risk'} scenario: ${formatRiskValue(risk)} percent risk, ${countText} ${unitText}, ${allocation} of account, ${riskDollars} risk${result.capped ? ', allocation capped' : ''}`);
         });
     }
@@ -1067,18 +1081,19 @@
         sharesCap.hidden = !(res.valid && (optionMode || allocationCapped));
         sharesCap.classList.toggle('is-capped', allocationCapped);
         sharesCap.removeAttribute('aria-label');
-        if (res.valid && optionMode) sharesCap.textContent = res.limitedBy === 'allocation'
+        if (res.valid && optionMode) M.setLabel(sharesCap, res.limitedBy === 'allocation'
             ? `Premium allocation constraint · risk sizing suggested ${E.fmtShares(res.rawContracts)}`
-            : 'Risk budget constraint';
+            : 'Risk budget constraint');
         else if (allocationCapped) {
             const rawCount = fmtShareCount(res.rawShares);
             const cappedCount = fmtShareCount(res.shares);
-            sharesCap.setAttribute('aria-label', `Risk sizing suggested ${rawCount}. Limited to ${cappedCount} by the ${maxPct()} percent maximum of account.`);
+            sharesCap.setAttribute('aria-label', `Risk sizing suggested ${rawCount}. Limited to ${cappedCount} by the ${maxPct()} percent maximum of account. Effective equity risk ${formatRiskValue(res.totalRiskPct)}%.`);
             sharesCap.innerHTML = `
                 <span class="shares-cap-source"><span>Risk sizing</span> <s>${rawCount}</s></span>
                 <span class="shares-cap-arrow" aria-hidden="true">→</span>
                 <strong>${cappedCount}</strong>
-                <span class="shares-cap-reason">${maxPct()}% account cap</span>`;
+                <span class="shares-cap-reason">${maxPct()}% account cap</span>
+                <span>${formatRiskValue(res.totalRiskPct)}% equity risk</span>`;
         }
         $('rStopDist').textContent = res.valid ? (optionMode
             ? (res.stopMode === 'premium'
@@ -1088,9 +1103,9 @@
         $('rPosSize').textContent = res.valid ? E.fmtMoney(optionMode ? res.premiumOutlay : res.posSize) : '—';
         $('rTotalRisk').textContent = res.valid ? (optionMode
             ? E.fmtMoney(res.maxLoss)
-            : `${E.fmtMoney(res.totalRisk)} (${res.totalRiskPct.toFixed(2)}%)`) : '—';
+            : `${E.fmtMoney(res.totalRisk)} (${formatRiskValue(res.totalRiskPct)}%)`) : '—';
         $('rPctAcct').textContent = res.valid ? (optionMode
-            ? `${E.fmtMoney(res.totalRisk)} (${res.totalRiskPct.toFixed(2)}%)`
+            ? `${E.fmtMoney(res.totalRisk)} (${formatRiskValue(res.totalRiskPct)}%)`
             : E.fmtPct(res.pctOfAccount)) : '—';
 
         renderRiskScenarios(c, res);
@@ -1138,6 +1153,7 @@
         // click on the grayed button can walk the user to the missing field,
         // and the hover tip names what's blocking the log
         const ready = !optionMode && res.valid && !!c.ticker;
+        $('historicalTrade').hidden = optionMode || !res.valid;
         const logBtn = $('logTradeBtn');
         logBtn.setAttribute('aria-disabled', String(!ready));
         if (ready || optionMode) {
@@ -1152,11 +1168,11 @@
                     : !res.valid ? `Stop is on the wrong side for ${c.direction === 'short' ? 'Short' : 'Long'} · click to fix`
                         : 'Complete the setup to log';
         }
-        $('logTradeBtn').textContent = optionMode ? 'Calculator only · option logging later'
-            : ready ? `Log ${prefs.direction === 'short' ? 'short ' : ''}${c.ticker} — ${fmtShareCount(res.shares)}` : 'Log trade';
+        M.setLabel($('logTradeBtn'), optionMode ? 'Calculator only · option logging later'
+            : ready ? `Log ${prefs.direction === 'short' ? 'short ' : ''}${c.ticker} — ${fmtShareCount(res.shares)}` : 'Log trade');
         const hint = res.valid && c.ticker
             ? `${c.ticker} · ${optionMode ? `${E.fmtShares(units)} ${units === 1 ? 'contract' : 'contracts'}` : fmtShareCount(units)} · risk ${E.fmtMoney(res.totalRisk)}` : '';
-        $('calcHint').textContent = hint;
+        M.setLabel($('calcHint'), hint);
         $('calcHint').hidden = !hint;
     }
 
@@ -1171,7 +1187,7 @@
         }
 
         function showLadder({ optionMode = false } = {}) {
-            const plan = optionMode || prefs.plan === 'off' ? null
+            const plan = optionMode || prefs.plan === 'off' || (res.shares < 2 && prefs.plan !== 'backfill') ? null
                 : prefs.plan === 'third-2r' ? { level: 2, hint: `${c.direction === 'short' ? 'cover' : 'sell'} ⅓` }
                     : prefs.plan === 'backfill' ? { level: 1, hint: 'stop → BE' }
                         : { level: 1, hint: `${c.direction === 'short' ? 'cover' : 'sell'} ½` };
@@ -1186,9 +1202,9 @@
                     <span class="r-rung-hint">${isPlan ? plan.hint : ''}</span>
                 </button>`;
             }).join('');
-            $('rLineNoteText').textContent = optionMode
+            M.setLabel($('rLineNoteText'), optionMode
                 ? 'Select an underlying price to copy · calculator fields stay unchanged'
-                : 'Select a price to copy · calculator fields stay unchanged';
+                : 'Select a price to copy · calculator fields stay unchanged');
             rLine.hidden = false;
             rLineNote.hidden = false;
         }
@@ -1219,14 +1235,16 @@
         const sign = E.directionSign(c.direction);
         const exitVerb = c.direction === 'short' ? 'Cover' : 'Sell';
         const fmt = E.fmtPrice;
-        if (prefs.plan === 'half-1r') {
+        if (res.shares < 2 && ['half-1r', 'third-2r'].includes(prefs.plan)) {
+            sentence.textContent = 'Partial exit unavailable. Exiting the only share closes the position.';
+        } else if (prefs.plan === 'half-1r') {
             const n = Math.ceil(res.shares / 2);
             const lock = n * rp;
-            sentence.innerHTML = `<span class="plan-lead-icon">${ICONS['arrow-right']}</span>${exitVerb} <b class="fr-lock">${fmtShareCount(n)} (½)</b> @ $${fmt(entry + sign * rp)} → lock <b class="fr-lock">${E.fmtMoney(lock, true)}</b>, <span class="fr-zero" id="frZero">risk → $0 <span class="shield">${ICONS['shield-check']}</span></span>`;
+            sentence.innerHTML = `<span class="plan-lead-icon">${ICONS['arrow-right']}</span>${exitVerb} <b class="fr-lock">${fmtShareCount(n)} (½ target, ${(100 * n / res.shares).toFixed(1)}% actual, ${res.shares - n} left)</b> @ $${fmt(entry + sign * rp)} → lock <b class="fr-lock">${E.fmtMoney(lock, true)}</b>, <span class="fr-zero" id="frZero">risk → $0 <span class="shield">${ICONS['shield-check']}</span></span>`;
         } else if (prefs.plan === 'third-2r') {
             const n = Math.ceil(res.shares / 3);
             const lock = n * rp * 2;
-            sentence.innerHTML = `<span class="plan-lead-icon">${ICONS['arrow-right']}</span>${exitVerb} <b class="fr-lock">${fmtShareCount(n)} (⅓)</b> @ $${fmt(entry + sign * rp * 2)} → lock <b class="fr-lock">${E.fmtMoney(lock, true)}</b>, <span class="fr-zero" id="frZero">risk → $0 <span class="shield">${ICONS['shield-check']}</span></span>`;
+            sentence.innerHTML = `<span class="plan-lead-icon">${ICONS['arrow-right']}</span>${exitVerb} <b class="fr-lock">${fmtShareCount(n)} (⅓ target, ${(100 * n / res.shares).toFixed(1)}% actual, ${res.shares - n} left)</b> @ $${fmt(entry + sign * rp * 2)} → lock <b class="fr-lock">${E.fmtMoney(lock, true)}</b>, <span class="fr-zero" id="frZero">risk → $0 <span class="shield">${ICONS['shield-check']}</span></span>`;
         } else if (prefs.plan === 'backfill') {
             sentence.innerHTML = `<span class="plan-lead-icon">${ICONS['arrow-right']}</span>At $${fmt(entry + sign * rp)} (1R), move stop to $${fmt(entry)} → <span class="fr-zero" id="frZero">risk → $0 <span class="shield">${ICONS['shield-check']}</span></span>`;
         } else {
@@ -1480,12 +1498,26 @@
         setTimeout(() => el.focus(), M.reduceMotion ? 0 : 250);
         M.flash(el.closest('.field') || el.closest('.setting') || el, 'flash');
     }
+    $('historicalTrade').addEventListener('click', () => {
+        const { inputs: c, res } = lastCalc;
+        if (!res.valid || prefs.vehicle === 'option') return;
+        openEditForm();
+        $('fTicker').value = c.ticker || '';
+        $('fEntry').value = c.entry;
+        $('fInitialSL').value = $('fCurrentSL').value = c.stop;
+        $('fShares').value = res.shares;
+        $('fDirection').value = c.direction;
+        segs.formDirection.set(c.direction);
+        $('fDate').value = '';
+        clearTimeout(editFormFocusTimer);
+        $('fDate').focus();
+    });
     $('logTradeBtn').addEventListener('click', () => {
         const { inputs: c, res } = lastCalc || {};
         if (prefs.vehicle === 'option') return;
         if (!res?.valid || !c?.ticker) { focusFirstMissingCalcField(c, res); return; }
         const today = E.todayLocalISO();
-        const dupe = trades.find(t => t.ticker === c.ticker && t.entryPrice === c.entry && t.entryDate === today && E.directionOf(t) === c.direction);
+        const dupe = trades.find(t => !t.simulated && t.ticker === c.ticker && t.entryPrice === c.entry && t.entryDate === today && E.directionOf(t) === c.direction);
         if (dupe) {
             toast(`<b>${E.escapeHtml(c.ticker)}</b> already logged today at this entry`, { error: true });
             const row = document.querySelector(`tr[data-id="${dupe.id}"]`);
@@ -1523,7 +1555,7 @@
         btn.hidden = true; strip.hidden = false;
         $('logConfirmText').innerHTML =
             `<span class="lc-title"><b>${E.escapeHtml(trade.ticker)}</b> logged</span>` +
-            `<span class="lc-meta">${fmtShareCount(res.shares)} · risking ${E.fmtMoney(res.totalRisk)} (${res.totalRiskPct.toFixed(2)}%)</span>`;
+            `<span class="lc-meta">${fmtShareCount(res.shares)}${M.separator}risking ${E.fmtMoney(res.totalRisk)} (${formatRiskValue(res.totalRiskPct)}%)</span>`;
         strip.querySelector('.lc-timer')?.remove();
         const lcTimer = document.createElement('span');
         lcTimer.className = 'lc-timer';
@@ -1602,7 +1634,7 @@
         const notes = [];
         if (!ready) notes.push(`${scopeName} · stats unlock after 3 closed trades`);
         if (s.excluded) notes.push(`${s.excluded} trade${s.excluded === 1 ? '' : 's'} excluded (no share counts)`);
-        $('scoreboardNote').textContent = notes.join(' · ');
+        M.setLabel($('scoreboardNote'), notes.join(' · '));
 
         const stale = E.staleTrades(trades);
         const chip = $('staleChip');
@@ -1613,9 +1645,9 @@
         rollTo($('fbRisk'), E.fmtMoney(risk.dollars));
         const fbBadge = $('fbBadge');
         if (fbBadge.dataset.level !== risk.level) { fbBadge.dataset.level = risk.level; fbBadge.textContent = risk.level; }
-        $('fbScore').textContent = s.n >= 3
+        M.setLabel($('fbScore'), s.n >= 3
             ? `${scopeName} · ${E.fmtR(s.sumR)} · ${s.winRate === null ? '—' : Math.round(s.winRate * 100) + '%'} win`
-            : `${scopeName} · ${s.n} logged`;
+            : `${scopeName} · ${s.n} logged`);
     }
 
     /* ---------- floating header visibility ----------
@@ -1625,6 +1657,7 @@
     let calcInView = true;
     function syncFloatBar() {
         const show = headerOffscreen && !calcInView;
+        $('floatBar').inert = !show;
         $('floatBar').classList.toggle('in', show);
         $('floatBar').setAttribute('aria-hidden', String(!show));
     }
@@ -1683,9 +1716,9 @@
         const atPeak = dd <= 0.0001;
         $('eqDd').dataset.state = atPeak ? 'ok' : 'down';
         const ddPct = !rMode && account > 0 ? (eq.drawdown / account) * 100 : null;
-        $('eqDdVal').textContent = atPeak ? 'At equity highs'
+        M.setLabel($('eqDdVal'), atPeak ? 'At equity highs'
             : rMode ? `−${eq.drawdownR.toFixed(1)}R from peak`
-                : `−${E.fmtMoney(eq.drawdown)}${ddPct !== null ? ` · ${ddPct.toFixed(ddPct < 1 ? 2 : 1)}% of account` : ''}`;
+                : `−${E.fmtMoney(eq.drawdown)}${ddPct !== null ? ` · ${ddPct.toFixed(ddPct < 1 ? 2 : 1)}% of account` : ''}`);
         $('eqPeak').textContent = rMode ? E.fmtR(eq.peakR) : E.fmtMoney(eq.peak, true);
         $('eqCount').textContent = String(eq.points.length);
         $('eqMeta').textContent = 'includes partial exits';
@@ -1704,7 +1737,7 @@
         const pad = { l: 8, r: 10, t: 14, b: 10 };
         const raw = [{ value: 0, r: 0 }, ...eq.points]; // curve starts at zero
         const vals = raw.map(p => (rMode ? p.r : p.value));
-        const peakI = eq.peakIndex + 1;
+        const peakI = (rMode ? eq.peakIndexR : eq.peakIndex) + 1;
         const max = Math.max(...vals, 0), min = Math.min(...vals, 0);
         const span = (max - min) || 1;
         const X = (i) => pad.l + (i / (vals.length - 1)) * (W - pad.l - pad.r);
@@ -1736,7 +1769,7 @@
         if (view !== 'journal') return;
         let pnl = 0, wins = 0, losses = 0, winSum = 0, lossSum = 0, r = 0, rCount = 0;
         for (const t of trades) {
-            if (t.archived) continue;
+            if (t.archived || t.simulated) continue;
             const s = E.deriveStatus(t);
             if (s !== 'closed' && s !== 'stopped') continue;
             const p = E.getRealizedPnL(t);
@@ -1793,7 +1826,7 @@
             filters.status = viewFilters.positions || 'active';
             filters.page = 1;
             segs.status?.set(filters.status, true);
-            document.body.dataset.journalTab = 'trades';
+            syncJournalChrome();
         } else if (view === 'journal') {
             filters.status = viewFilters.journal || 'all';
             filters.page = 1;
@@ -1898,8 +1931,9 @@
         const notesMode = notesOn();
         const value = notesMode ? (filters.notesQ || '') : (filters.q || '');
         input.value = value;
-        input.placeholder = notesMode ? 'Search notes…' : 'Search trades…';
-        input.setAttribute('aria-label', notesMode ? 'Search notes' : 'Search trades');
+        $('dateScope').textContent = notesMode ? 'Note date' : 'Entry date';
+        input.placeholder = notesMode ? 'Search notes…' : 'Search trades & notes…';
+        input.setAttribute('aria-label', notesMode ? 'Search notes' : 'Search trades & notes');
         if ($('searchClear')) $('searchClear').hidden = !input.value;
     }
 
@@ -1933,6 +1967,12 @@
 
     function syncJournalChrome() {
         const notesMode = notesOn();
+        if (notesMode !== notesTabWasOn) {
+            closeDatePop();
+            filters.from = filters.to = $('dateFrom').value = $('dateTo').value = '';
+            filters.page = 1;
+            syncDatePickState();
+        }
         if (notesMode && !notesTabWasOn) {
             notesEntered.clear();
             notesEnterMode = 'view';
@@ -2315,7 +2355,8 @@
     function searchHaystack(t) {
         const parts = [
             t.ticker, E.directionOf(t), E.statusLabel(badgeState(t)),
-            t.entryDate, t.notes, t.setup, t.tags,
+            t.entryDate, t.notes, t.setup, t.tags, t.simulated ? 'simulation' : '',
+            ...E.normalizeJournal(t).map(entry => entry.text),
             t.entryPrice, E.currentStop(t), t.initialSL,
         ];
         const na = nextAction(t);
@@ -2560,6 +2601,8 @@
         const seed = $('seedDemo');
         if (!title || !sub || !cta || !alt || !seed) return;
 
+        const range = filters.from && filters.to ? 'between ' + filters.from + ' and ' + filters.to
+            : filters.from ? 'on or after ' + filters.from : 'on or before ' + filters.to;
         const bookEmpty = trades.length === 0;
         const q = $('tradeSearch')?.value.trim() || '';
 
@@ -2602,7 +2645,7 @@
             }
             if (filters.from || filters.to) {
                 title.textContent = 'No notes in this range';
-                sub.textContent = 'Nothing written between From and To.';
+                sub.textContent = 'Nothing written ' + range + '.';
                 setCta('clear-dates', 'Clear date filter');
                 setAlt();
             }
@@ -2627,14 +2670,14 @@
         }
         if (filters.q) {
             title.textContent = `No trades match “${q}”`;
-            sub.textContent = 'Try a different ticker, or clear the search.';
+            sub.textContent = 'Try another ticker or note, or clear the search.';
             setCta('clear-search', 'Clear search');
             setAlt();
             return;
         }
         if (filters.from || filters.to) {
             title.textContent = 'No trades in this range';
-            sub.textContent = 'Nothing logged between From and To.';
+            sub.textContent = 'No trades entered ' + range + '.';
             setCta('clear-dates', 'Clear date filter');
             setAlt();
             return;
@@ -2736,6 +2779,8 @@
         if (notesOn()) return;
         const tbody = $('tradesBody');
         const vis = visibleTrades();
+        $('tradesTable').classList.toggle('closed-only', vis.length > 0 &&
+            vis.every(t => ['closed', 'stopped'].includes(E.deriveStatus(t))));
         const pages = Math.max(1, Math.ceil(vis.length / PAGE_SIZE));
         filters.page = Math.min(filters.page, pages);
         const pageItems = vis.slice((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE);
@@ -2762,11 +2807,12 @@
             } else if (isClosedView) {
                 let w = 0, l = 0, r = 0, pnl = 0;
                 for (const t of vis) {
+                    if (t.simulated) continue;
                     const p = E.getRealizedPnL(t), rr = E.getRealizedR(t);
                     if (p !== null) { pnl += p; if (p > 0) w++; else if (p < 0) l++; }
                     if (rr !== null) r += rr;
                 }
-                const sep = '<span class="f-sep">·</span>';
+                const sep = '<span class="f-sep">•</span>';
                 count.innerHTML = [
                     `<span class="f-val">${vis.length}</span> closed`,
                     `<span class="f-val">${w}W/${l}L</span>`,
@@ -2787,6 +2833,14 @@
             $('pageNext').disabled = filters.page >= pages;
         }
     }
+    $('tradesBody').addEventListener('focusin', event => {
+        const row = event.target.closest('.trade-row');
+        if (!row || !event.target.matches(':focus-visible')) return;
+        const rect = row.getBoundingClientRect();
+        const toast = $('toastRoot').querySelector('.toast:not([hidden])');
+        const bottom = toast ? toast.getBoundingClientRect().top : innerHeight;
+        if (rect.top < 112 || rect.bottom > bottom) row.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
     $('pagePrev').addEventListener('click', () => { filters.page--; renderTable(); });
     $('pageNext').addEventListener('click', () => { filters.page++; renderTable(); });
     $('emptyCta')?.addEventListener('click', () => applyEmptyAction($('emptyCta').dataset.action));
@@ -2860,6 +2914,13 @@
         return `<button class="icon-btn ${cls}" data-act="${label.toLowerCase().replace(/\s/g, '-')}" aria-label="${label}" data-tip="${label}">${ICONS[iconName]}</button>`;
     }
 
+    function exitRLabel(trade, exit) {
+        const move = E.computeExitR(trade, exit.price);
+        const contribution = E.exitContributionR(trade, exit);
+        return move === null ? '' : E.fmtR(move) + ' per share' +
+            (contribution === null ? '' : ' · ' + E.fmtR(contribution) + ' of original position');
+    }
+
     function buildRow(t) {
         const tr = document.createElement('tr');
         tr.className = 'trade-row';
@@ -2873,13 +2934,14 @@
 
         const direction = E.directionOf(t);
         const noteCount = E.normalizeJournal(t).length;
-        const noteLabel = noteCount ? `Notes · ${noteCount}` : 'Add note';
+        const noteLabel = noteCount ? `Notes${M.separator}${noteCount}` : 'Add note';
         const subParts = [
+            ...(t.simulated ? ['<strong>Sim</strong>'] : []),
             `<span class="direction-tag" data-direction="${direction}">${direction}</span>`,
             `<span class="cell-date">${E.fmtDateShort(t.entryDate)}</span>`,
             `<button type="button" class="cell-note" data-act="add-note">${noteLabel}</button>`,
         ];
-        const sub = subParts.join('<span class="cell-dot" aria-hidden="true">·</span>');
+        const sub = subParts.join('<span class="cell-dot" aria-hidden="true">•</span>');
         const entryHtml = E.fmtMoney(t.entryPrice)
             + (orig !== null ? `<span class="cell-entry-qty">${fmtShareCount(orig)}</span>` : '');
         const EM = '<span class="cell-empty">—</span>';
@@ -2895,7 +2957,7 @@
             if (na.type === 'runner') {
                 const rem = E.getRemainingShares(t);
                 const zero = '<span class="next-runner-zero">$0 at risk</span>';
-                const sub = rem ? `${fmtShareCount(rem)} · ${zero}` : zero;
+                const sub = rem ? `${fmtShareCount(rem)}${M.separator}${zero}` : zero;
                 nextHtml = `<span class="next-runner" title="At the current stop, no net loss is planned for this trade. Use ⋯ to trim or exit." aria-label="${E.escapeHtml(na.label)} — ${E.escapeHtml(na.sub)}"><span class="shield">${ICONS['shield-check']}</span><span class="next-runner-copy"><span class="next-runner-label">${na.label}</span><span class="next-runner-sub">${sub}</span></span></span>`;
             }
             else if (na.type === 'trim') nextHtml = `<button class="next-chip" data-act="trim">Trim…</button>`;
@@ -3014,7 +3076,7 @@
                 <div class="journal-entry-main">
                     <div class="journal-entry-head">
                         <span class="journal-entry-type">${journalKindTagMarkup(entry.kind)}</span>
-                        <time datetime="${E.escapeHtml(entry.createdAt)}" title="${E.escapeHtml(formatJournalTimestamp(entry.createdAt, { full: true }))}">${formatJournalTimestamp(entry.createdAt)}</time>
+                        <time datetime="${E.escapeHtml(entry.createdAt)}" title="${E.escapeHtml(formatJournalTimestamp(entry.createdAt, { full: true }))}">${formatJournalTimestamp(entry.createdAt).replace(' · ', M.separator)}</time>
                         ${edited}
                         <span class="journal-entry-actions">
                             <button type="button" class="icon-btn" data-journal-action="edit" data-tip="Edit" aria-label="Edit ${meta.label.toLowerCase()} entry">${ICONS.pencil}</button>
@@ -3168,7 +3230,13 @@
         }
         for (const x of (t.exits || [])) {
             const kind = x.kind === 'stop' ? 'stop' : 'trim';
-            events.push({ kind, l1: `<b>${x.kind === 'stop' ? 'Stopped' : exitPast}</b> ${fmtShareCount(x.shares)} @ ${E.fmtPrice(x.price)}`, l2: `${E.fmtDateShort(x.date)}${E.isNum(x.rMultiple) ? ' · ' + E.fmtR(x.rMultiple) : ''}${x.estimated ? ' · est.' : ''}` });
+            const fill = E.isNum(x.price) ? '$' + x.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 20 }) : '—';
+            const label = exitRLabel(t, x);
+            events.push({
+                kind,
+                l1: `<b>${x.kind === 'stop' ? 'Stopped' : exitPast}</b> ${fmtShareCount(x.shares)} @ ${fill}`,
+                l2: [E.fmtDateShort(x.date), label, x.estimated ? 'est.' : ''].filter(Boolean).join(' · '),
+            });
         }
         const stop = E.currentStop(t);
         const hasStopAudit = audit.some(a => a.field === 'stop' || a.field === 'initialStop');
@@ -3230,7 +3298,7 @@
                     <div class="rail-title">Position</div>
                     <div class="rail-events">${events.map(ev => `
                         <div class="rail-event kind-${ev.kind}"><span class="rail-marker">${ev.kind === 'pending' ? ICONS['circle-dashed'] : ev.kind === 'adjust' ? ICONS.history : ''}</span>
-                        <span><span class="rail-line1">${ev.l1}</span><span class="rail-line2"> ${ev.l2}</span></span></div>`).join('')}
+                        <span><span class="rail-line1">${ev.l1}</span><span class="rail-line2"> ${ev.l2.replaceAll(' · ', M.separator)}</span></span></div>`).join('')}
                     </div>
                     <div class="rail-actions">${doneish ? '' : `
                         <button class="btn btn-primary btn-sm" data-act="trim">Trim / Exit</button>
@@ -3264,6 +3332,7 @@
         trades[idx].updatedAt = new Date().toISOString();
         saveTrades();
         renderAll();
+        const afterUpdate = JSON.stringify(trades[idx]);
         const nowFreerolled = E.isFreeRolled(trades[idx]);
         const flipped = !wasFreerolled && nowFreerolled;
         if (flashRow) {
@@ -3274,10 +3343,11 @@
             }
         }
         if (msg) {
-            toast(msg + (flipped ? ` · <b>FREEROLLED</b> <span class="shield">${ICONS['shield-check']}</span>` : ''), {
+            toast(msg + (flipped ? ` · <b class="toast-status">Freerolled <span class="shield">${ICONS['shield-check']}</span></b>` : ''), {
                 undo: () => {
                     const i = trades.findIndex(t => t.id === id);
-                    if (i >= 0) trades[i] = before; else trades.unshift(before);
+                    if (JSON.stringify(trades[i]) !== afterUpdate) return false;
+                    trades[i] = before;
                     saveTrades(); renderAll();
                 },
             });
@@ -3302,7 +3372,7 @@
         }
         const rem = E.getRemainingShares(t);
         const n = rem === null ? na.shares : Math.min(na.shares, rem);
-        if (!n) { openTrimModal(id); return; }
+        if (!n || t.entryDate > E.todayLocalISO()) { openTrimModal(id); return; }
         const exitId = uid();
         mutateTrade(id, (tr) => {
             const target = tr.sellPlan.targets.find(x => x.id === na.target.ref.id) || na.target.ref;
@@ -3367,7 +3437,7 @@
             const rps = E.planRiskPerShare(t) ?? E.tradeRiskPerShare(t);
             let rem = E.getRemainingShares(t);
             const sizeUnknown = rem === null;
-            qs('.tm-context').textContent = `${direction === 'short' ? 'Short' : 'Long'} entry ${E.fmtMoney(t.entryPrice)}${rem !== null ? ` · ${fmtShareCount(rem)} remaining` : ''}`;
+            M.setLabel(qs('.tm-context'), `${direction === 'short' ? 'Short' : 'Long'} entry ${E.fmtMoney(t.entryPrice)}${rem !== null ? ` · ${fmtShareCount(rem)} remaining` : ''}`);
             qs('.tm-size-ask').hidden = !sizeUnknown;
 
             const priceIn = qs('.tm-price'), sharesIn = qs('.tm-shares'), dateIn = qs('.tm-date'),
@@ -3376,7 +3446,7 @@
                 riskManager = qs('.tm-risk-manager'), riskToggle = qs('.tm-risk-toggle'),
                 confirmBtn = qs('.tm-confirm');
             dateIn.value = E.todayLocalISO();
-            bindDateField(qs('.tm-date-btn'), dateIn, { allowEmpty: false, emptyLabel: 'Date' });
+            bindDateField(qs('.tm-date-btn'), dateIn, { seed: E.lastExitDate(t) || t.entryDate, emptyLabel: 'Exit date' });
             stopIn.placeholder = `keep ${E.fmtPrice(E.currentStop(t))}`;
             // v1 prefill: next pending sell target seeds price + clamped shares;
             // focus goes to shares when a price is waiting, else to price
@@ -3406,25 +3476,20 @@
             };
             let riskManagerOn = true;
             let selectedR = null;
-            let fracSeg = M.segmented(qs('.tm-frac-seg'), (v) => {
-                if (riskManagerOn) return;
-                const r = effRemaining();
-                if (r === null) return;
-                const f = parseFloat(v);
-                sharesIn.value = String(f === 1 ? r : Math.max(1, Math.ceil(r * f)));
-                update();
-            });
-
-            function syncFractionIndicator(n) {
-                const r = effRemaining();
-                if (r === null || !n) { fracSeg.set(''); return; }
-                const choices = [
-                    ['0.5', Math.ceil(r * 0.5)],
-                    ['0.333', Math.ceil(r / 3)],
-                    ['0.25', Math.ceil(r * 0.25)],
-                    ['1', r],
-                ];
-                fracSeg.set(choices.find(([, shares]) => shares === n)?.[0] || '');
+            const fractions = [...qs('.tm-frac-seg').querySelectorAll('button')];
+            function syncFractionIndicator(selected) {
+                for (const button of fractions) {
+                    button.setAttribute('aria-pressed', String(button === selected));
+                }
+            }
+            for (const button of fractions) {
+                button.addEventListener('click', () => {
+                    const remaining = effRemaining();
+                    if (!remaining || riskManagerOn) return;
+                    sharesIn.value = Math.ceil(remaining / Number(button.dataset.divisor));
+                    syncFractionIndicator(button);
+                    update();
+                });
             }
 
             function applyRiskSizing(price) {
@@ -3433,7 +3498,7 @@
                 riskNote.classList.toggle('is-managed', n !== null);
                 if (n > 0) {
                     sharesIn.value = String(n);
-                    syncFractionIndicator(n);
+                    syncFractionIndicator(null);
                     const at = selectedR ? ` at ${selectedR}R` : ' at this price';
                     riskNote.textContent = `Auto-sized ${fmtShareCount(n)}${at} — minimum trim for $0 net open risk.`;
                 } else if (n === 0) {
@@ -3459,7 +3524,7 @@
                     const n = riskManagerOn ? E.freerollSharesAtPrice(sizingTrade, p) : null;
                     const frac = n > 0 ? fractionFor(n, r) : '';
                     const helper = !riskManagerOn ? 'Sets price only'
-                        : n > 0 ? `${frac ? frac + ' · ' : ''}${fmtShareCount(n)} to $0 risk`
+                        : n > 0 ? `${frac ? frac + M.separator : ''}${fmtShareCount(n)} to $0 risk`
                             : n === 0 ? 'Already freerolled' : (r === null ? 'Enter position size' : 'Manual exit only');
                     return `<button type="button" class="tm-r-preset${selectedR === level ? ' is-selected' : ''}" data-r="${level}" data-price="${p}">
                         <span class="tm-r-preset-main"><b>${level}R</b><span>${E.fmtPrice(p)}</span></span>
@@ -3475,15 +3540,13 @@
                 qs('.tm-risk-toggle-label').textContent = enabled ? 'On' : 'Off';
                 sharesIn.readOnly = enabled;
                 sharesIn.setAttribute('aria-describedby', 'tmRiskNote');
-                qs('.tm-frac-seg').classList.toggle('is-locked', enabled);
-                qs('.tm-frac-seg').querySelectorAll('button').forEach(b => { b.disabled = enabled; });
                 if (enabled) {
                     applyRiskSizing(parseNum(priceIn.value));
                 } else {
                     delete sharesIn.dataset.auto;
                     riskNote.classList.remove('is-managed');
                     riskNote.textContent = 'Manual sizing — type shares or choose a fraction of the remaining position.';
-                    syncFractionIndicator(parseNum(sharesIn.value));
+                    syncFractionIndicator(null);
                 }
                 renderRPresets();
                 update();
@@ -3491,16 +3554,28 @@
 
             function update() {
                 const r = effRemaining();
+                for (const button of fractions) {
+                    const count = Math.ceil(r / Number(button.dataset.divisor));
+                    button.disabled = riskManagerOn || !r || (r === 1 && button.dataset.divisor !== '1');
+                    button.querySelector('small').textContent = !r || (r === 1 && button.disabled) ? '—' : fmtShareCount(count);
+                }
                 remLbl.textContent = r !== null ? `of ${fmtShareCount(r)} remaining` : '';
                 const price = parseNum(priceIn.value);
                 const n = parseNum(sharesIn.value);
                 errEl.hidden = true;
                 preview.classList.remove('freeroll');
-                const hasRequiredValues = E.isNum(price) && !!n && n > 0;
+                const hasRequiredValues = E.isNum(price) && Number.isInteger(n) && n > 0;
                 const exceedsRemaining = hasRequiredValues && r !== null && n > r;
                 confirmBtn.disabled = !hasRequiredValues || exceedsRemaining;
                 preview.hidden = !hasRequiredValues || exceedsRemaining;
-                if (!hasRequiredValues) { preview.replaceChildren(); return; }
+                if (!hasRequiredValues) {
+                    if (n !== null && !Number.isInteger(n)) {
+                        errEl.hidden = false;
+                        errEl.textContent = 'Enter a whole number of shares';
+                    }
+                    preview.replaceChildren();
+                    return;
+                }
                 if (r !== null && n > r) {
                     errEl.hidden = false;
                     errEl.textContent = `Only ${fmtShareCount(r)} remaining`;
@@ -3508,7 +3583,6 @@
                     return;
                 }
                 const pnl = round2(n * E.directionalMove(t.entryPrice, price, t));
-                const rr = E.computeExitR(t, price);
                 const after = r !== null ? r - n : null;
                 const newStop = parseNum(stopIn.value) ?? E.currentStop(t);
                 let risk = null, frFlip = false;
@@ -3517,7 +3591,7 @@
                     risk = Math.max(0, round2(after * -E.directionalMove(t.entryPrice, newStop, t) - realizedAfter));
                     frFlip = risk === 0;
                 }
-                const resultR = rr !== null ? `<span class="tm-preview-r">${E.fmtR(rr)}</span>` : '';
+                const resultR = exitRLabel(tradeForSizing(), { price, shares: n });
                 let afterLabel = after === 0 ? 'Position closed' : after !== null ? `${fmtShareCount(after)} remain` : 'Position size unknown';
                 let outcome = '';
                 if (after === 0) {
@@ -3535,7 +3609,8 @@
                         </span>
                         <span class="tm-preview-metric tm-preview-result">
                             <small>Projected result</small>
-                            <span><strong class="tm-preview-pnl">${E.fmtMoney(pnl, true)}</strong>${resultR}</span>
+                            <span><strong class="tm-preview-pnl">${E.fmtMoney(pnl, true)}</strong></span>
+                            <span class="tm-preview-r">${resultR.replaceAll(' · ', M.separator)}</span>
                         </span>
                     </div>
                     <div class="tm-preview-after">
@@ -3549,13 +3624,14 @@
                 preview.classList.toggle('loss', pnl < 0);
                 if (frFlip) preview.classList.add('freeroll');
             }
+            dateIn.addEventListener('input', update);
             priceIn.addEventListener('input', () => {
                 selectedR = null;
                 if (riskManagerOn) applyRiskSizing(parseNum(priceIn.value));
                 renderRPresets();
                 update();
             });
-            sharesIn.addEventListener('input', update);
+            sharesIn.addEventListener('input', () => { syncFractionIndicator(null); update(); });
             stopIn.addEventListener('input', update);
             sizeIn.addEventListener('input', () => {
                 if (riskManagerOn) applyRiskSizing(parseNum(priceIn.value));
@@ -3582,7 +3658,7 @@
             setRiskManager(!preselectAll);
             if (preselectAll) {
                 const r = effRemaining();
-                if (r) { sharesIn.value = String(r); fracSeg.set('1'); }
+                if (r) { sharesIn.value = String(r); syncFractionIndicator(fractions.at(-1)); }
             }
             update();
 
@@ -3590,9 +3666,15 @@
                 const price = parseNum(priceIn.value);
                 const n = parseNum(sharesIn.value);
                 const r = effRemaining();
-                if (!E.isNum(price) || !n || n <= 0) { errEl.hidden = false; errEl.textContent = 'Price and shares required'; return; }
+                if (!E.isNum(price) || !Number.isInteger(n) || n <= 0) { errEl.hidden = false; errEl.textContent = 'Price and whole shares required'; return; }
                 if (r !== null && n > r) { errEl.hidden = false; errEl.textContent = `Only ${fmtShareCount(r)} remaining`; return; }
-                const date = dateIn.value || E.todayLocalISO();
+                if (!validateDate(dateIn)) return;
+                const date = dateIn.value;
+                if (date < t.entryDate) {
+                    errEl.hidden = false;
+                    errEl.textContent = 'Exit date cannot precede entry on ' + t.entryDate;
+                    return;
+                }
                 const newStop = parseNum(stopIn.value);
                 const sizeVal = sizeUnknown ? parseNum(sizeIn.value) : null;
                 close();
@@ -3635,7 +3717,7 @@
             const qs = (sel) => card.querySelector(sel);
             qs('.ap-ticker').textContent = t.ticker;
             const rem = E.getRemainingShares(t);
-            qs('.ap-context').textContent = `Now: ${rem !== null ? fmtShareCount(rem) + ' @ ' : ''}avg ${E.fmtPrice(t.entryPrice)} · stop ${E.fmtPrice(E.currentStop(t))}`;
+            M.setLabel(qs('.ap-context'), `Now: ${rem !== null ? fmtShareCount(rem) + ' @ ' : ''}avg ${E.fmtPrice(t.entryPrice)} · stop ${E.fmtPrice(E.currentStop(t))}`);
             const sharesIn = qs('.ap-shares'), priceIn = qs('.ap-price'), stopIn = qs('.ap-stop');
             const prev = qs('.ap-preview'), confirmBtn = qs('.ap-confirm');
             function update() {
@@ -3664,7 +3746,7 @@
                 const stop = parseNum(stopIn.value) ?? E.currentStop(t);
                 const risk = E.isNum(stop) ? round2(Math.max(0, newTotal * -E.directionalMove(avg, stop, t) - (E.getRealizedPnL(t) ?? 0))) : null;
                 prev.innerHTML = `New: <b>${fmtShareCount(newTotal)}</b> @ avg <b>${E.fmtPrice(avg)}</b>` +
-                    (risk !== null ? ` · risk ${E.fmtMoney(risk)}${risk === 0 ? ` <span class="fr-zero"><span class="shield">${ICONS['shield-check']}</span> still freerolled</span>` : ''}` : '') +
+                    (risk !== null ? `${M.separator}risk ${E.fmtMoney(risk)}${risk === 0 ? ` <span class="fr-zero"><span class="shield">${ICONS['shield-check']}</span> still freerolled</span>` : ''}` : '') +
                     (hint ? '<br>' + hint : '');
             }
             [sharesIn, priceIn, stopIn].forEach(el => el.addEventListener('input', update));
@@ -3713,6 +3795,7 @@
             $('fTicker').value = t.ticker;
             $('fEntry').value = t.entryPrice ?? '';
             $('fDate').value = t.entryDate ?? '';
+            $('fSimulated').checked = !!t.simulated;
             $('fShares').value = E.getOriginalShares(t) ?? '';
             $('fInitialSL').value = t.initialSL ?? '';
             $('fCurrentSL').value = t.currentSL ?? '';
@@ -3777,6 +3860,7 @@
         $('editTradeId').value = '';
         $('formTitle').textContent = 'Add trade manually';
         $('formSubmit').textContent = 'Save trade';
+        $('fDate').value = E.todayLocalISO();
         fDateField?.sync();
         if (restoreFocus) {
             const pencil = editId && document.querySelector(`tr[data-id="${editId}"] [data-act="edit"]`);
@@ -3790,13 +3874,19 @@
     $('tradeForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = $('editTradeId').value;
+        if (!validateDate($('fDate'))) return;
+        if (trades.find(t => t.id === id)?.exits?.some(x => x.date && x.date < $('fDate').value)) {
+            toast('Entry date cannot follow an existing exit', { error: true });
+            return;
+        }
         const rawTicker = $('fTicker').value.trim().toUpperCase();
         if (!/^[A-Z0-9.\-]{1,8}$/.test(rawTicker)) { toast('Ticker: 1–8 chars, letters/digits/.-', { error: true }); return; }
         const vals = {
             ticker: rawTicker,
             direction: $('fDirection').value === 'short' ? 'short' : 'long',
             entryPrice: parseNum($('fEntry').value),
-            entryDate: $('fDate').value || E.todayLocalISO(),
+            entryDate: $('fDate').value,
+            simulated: $('fSimulated').checked,
             shares: parseNum($('fShares').value),
             initialSL: parseNum($('fInitialSL').value),
             currentSL: parseNum($('fCurrentSL').value),
@@ -3826,8 +3916,10 @@
             };
             trades.unshift(added);
             saveTrades(); renderAll();
+            const original = JSON.stringify(added);
             toast(`<b>${E.escapeHtml(vals.ticker)}</b> added`, {
                 undo: () => {
+                    if (JSON.stringify(trades.find(t => t.id === added.id)) !== original) return false;
                     trades = trades.filter(t => t.id !== added.id);
                     saveTrades(); renderAll();
                 },
@@ -3923,8 +4015,9 @@
     }
     function syncDateField(btn, value, emptyLabel) {
         if (!btn) return;
-        const label = btn.querySelector('.date-field-value');
-        if (label) label.textContent = value ? E.fmtDateShort(value) : emptyLabel;
+        const input = btn.parentElement.querySelector('input');
+        if (input.value === value) input.setCustomValidity('');
+        btn.title = 'Choose ' + emptyLabel.toLowerCase() + (value ? ' • ' + value : '');
         btn.classList.toggle('is-empty', !value);
         const picking = isDatePopOpen() && datePick?.trigger === btn;
         btn.classList.toggle('is-picking', picking);
@@ -3939,6 +4032,7 @@
         $('dateClear').classList.toggle('is-on', !!(filters.from || filters.to));
     }
     function applyDateFilters() {
+        if (!validateDate($('dateFrom'), true) || !validateDate($('dateTo'), true)) return;
         filters.from = $('dateFrom').value;
         filters.to = $('dateTo').value;
         if (filters.from && filters.to && filters.from > filters.to) {
@@ -3975,7 +4069,7 @@
             origin = origin.replace('top', 'bottom');
         }
         pop.style.left = `${Math.round(left)}px`;
-        pop.style.top = `${Math.round(top)}px`;
+        pop.style.top = `${Math.max(pad, Math.min(Math.round(top), window.innerHeight - th - pad))}px`;
         pop.style.transformOrigin = origin;
         if (wasHidden) {
             pop.hidden = true;
@@ -4043,7 +4137,7 @@
     }
     function openDatePop(binding) {
         datePick = binding;
-        const seed = binding.get() || E.todayLocalISO();
+        const seed = binding.seed || binding.get() || E.todayLocalISO();
         const parsed = E.parseLocalDate(seed) || new Date();
         dateView = { y: parsed.getFullYear(), m: parsed.getMonth() };
         closeMenu($('exportMenu'));
@@ -4077,16 +4171,27 @@
         }
         openDatePop(binding);
     }
-    function bindDateField(btn, hidden, { allowEmpty = false, emptyLabel = 'Date' } = {}) {
+    function validateDate(input, optional = false) {
+        input.value = input.value.trim();
+        const valid = (optional && !input.value) || E.isCalendarDate(input.value);
+        input.setCustomValidity(valid ? '' : 'Use a valid date in YYYY-MM-DD format.');
+        return input.reportValidity();
+    }
+    function bindDateField(btn, input, { allowEmpty = false, emptyLabel = 'Date', seed } = {}) {
+        input.addEventListener('input', () => input.setCustomValidity(''));
+        input.addEventListener('change', () => {
+            if (validateDate(input, allowEmpty)) api.sync();
+        });
         const api = {
-            sync() { syncDateField(btn, hidden.value, emptyLabel); },
-            get: () => hidden.value,
-            set(iso) { hidden.value = iso; api.sync(); },
+            sync() { syncDateField(btn, input.value, emptyLabel); },
+            get: () => input.value,
+            set(iso) { input.value = iso; api.sync(); input.dispatchEvent(new Event('input')); },
         };
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             toggleDatePop({
                 trigger: btn,
+                seed: input.value === E.todayLocalISO() ? seed : null,
                 get: api.get,
                 set: api.set,
                 allowEmpty,
@@ -4096,6 +4201,13 @@
         });
         api.sync();
         return api;
+    }
+    for (const field of [$('dateFrom'), $('dateTo')]) {
+        field.addEventListener('input', () => field.setCustomValidity(''));
+        field.addEventListener('change', applyDateFilters);
+        field.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); field.blur(); }
+        });
     }
     $('dateFromBtn').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -4389,7 +4501,7 @@
         $('syncBtn').title = `Cloud sync — ${text}`;
         if (sync.modalCard && sync.modalCard.isConnected) {
             sync.modalCard.querySelector('.sync-status-dot').dataset.s = state;
-            sync.modalCard.querySelector('.sync-status-text').textContent = text;
+            M.setLabel(sync.modalCard.querySelector('.sync-status-text'), text);
         }
     }
     function settingsPayload() {
@@ -4683,8 +4795,8 @@
             const qs = (sel) => card.querySelector(sel);
             function renderLinked() {
                 qs('.sync-status-dot').dataset.s = sync.state;
-                qs('.sync-status-text').textContent = sync.state === 'ok'
-                    ? `Synced · ${fmtRelTime(localStorage.getItem(K.lastSync))}` : sync.text;
+                M.setLabel(qs('.sync-status-text'), sync.state === 'ok'
+                    ? `Synced · ${fmtRelTime(localStorage.getItem(K.lastSync))}` : sync.text);
                 /* degrade to the copy-link button if qr.js ever fails to load */
                 const link = pairingLink();
                 const svg = link && typeof QR !== 'undefined' ? QR.svg(link) : null;

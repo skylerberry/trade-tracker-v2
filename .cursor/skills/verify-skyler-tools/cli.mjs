@@ -22,7 +22,7 @@ const OURS = 'Trader Tools Suite';
 const TIMEOUT = 20_000;
 
 const FEATURES = [
-    'calculator', 'journal', 'compound', 'themes', 'rs',
+    'calculator', 'journal', 'review', 'compound', 'themes', 'rs',
     'curate', 'feedback', 'appearance', 'sync',
 ];
 
@@ -404,6 +404,137 @@ async function textOf(page, sel) {
 }
 
 const CHECKS = {
+    async review(page, dir) {
+        page.setDefaultTimeout(4500);
+        const field = sel => page.locator(sel).first();
+        const click = sel => field(sel).click();
+        const fill = (sel, value) => field(sel).fill(value);
+        const requireState = (ok, message) => { if (!ok) throw Error(message); };
+        try {
+            await clickNav(page, 'journal');
+            await click('#journalTabSeg [data-seg="notes"]');
+            await click('#notesNew');
+            await fill('#notesComposer textarea', 'Long synthetic note. '.repeat(70));
+            await click('[data-note-add]');
+            await fill('#tradeSearch', 'synthetic');
+            await clickNav(page, 'positions');
+            requireState(!await field('#notesPanel').isVisible() && !await field('#tradeSearch').inputValue(), 'Notes state leaked');
+            await fill('#tickerInput', 'TEST');
+            await fill('#entryPrice', '75.03');
+            await fill('#stopLoss', '35.03');
+            await click('#riskSeg [data-seg="0.25"]');
+            for (const plan of ['half-1r', 'third-2r']) {
+                await click('#planSeg [data-seg="' + plan + '"]');
+                requireState((await textOf(page, '#planSentence')).includes('unavailable'), 'Single-share trim offered');
+            }
+            await fill('#entryPrice', '50');
+            await fill('#stopLoss', '49.99');
+            requireState((await textOf(page, '#sharesCap')).includes('0.004% equity risk'), 'Effective risk');
+            await click('#historicalTrade');
+            requireState(await field('#fShares').inputValue() === '100' && await field('#fEntry').inputValue() === '50', 'Size transfer');
+            await fill('#fInitialSL', '48');
+            await fill('#fCurrentSL', '48');
+            await fill('#fDate', '2025-02-29');
+            await click('#formSubmit');
+            requireState(await field('#fDate').evaluate(el => !el.validity.valid), 'Impossible date accepted');
+            await fill('#fDate', '2024-02-29');
+            await click('#fSimulated');
+            await click('#formSubmit');
+            await field('.trade-row').waitFor();
+            await shot(page, join(dir, 'before.png'));
+            await click('.trade-row [data-act="edit"]');
+            requireState(await field('#fDate').inputValue() === '2024-02-29' && await field('#fSimulated').isChecked(), 'Edit lost date or simulation');
+            await click('#fSimulated');
+            await click('#formSubmit');
+            await click('.cell-note');
+            await fill('.rail .journal-compose-input', 'Rehearsal');
+            await click('.rail .journal-add');
+            await fill('#tradeSearch', 'REHEARSAL');
+            await field('.trade-row').waitFor();
+            await fill('#tradeSearch', '');
+            await click('.trade-row [data-act="trim"]');
+            await click('.tm-date-btn');
+            requireState(await textOf(page, '#datePopTitle') === 'February 2024', 'Calendar seed');
+            await click('.date-pop-day[data-iso="2024-02-29"]');
+            await click('.tm-risk-toggle');
+            await click('[data-divisor="3"]');
+            await fill('.tm-price', '52.125');
+            requireState((await textOf(page, '.tm-preview-r')).includes('of original position'), 'R labels');
+            requireState(await field('.tm-shares').inputValue() === '34', 'Fraction rounding');
+            await fill('.tm-shares', '10');
+            await fill('.tm-price', '52');
+            await page.setViewportSize({ width: 390, height: 850 });
+            await shot(page, join(dir, 'manual-mobile.png'));
+            await page.setViewportSize({ width: 901, height: 850 });
+            await fill('.tm-date', '2024-02-28');
+            await click('.tm-confirm');
+            requireState(await field('.tm-error').isVisible(), 'Exit before entry');
+            await fill('.tm-date', '2024-12-31');
+            await shot(page, join(dir, 'manual.png'));
+            await click('.tm-confirm');
+            await click('.trade-row [data-act="trim"]');
+            await click('.tm-date-btn');
+            requireState(await textOf(page, '#datePopTitle') === 'December 2024', 'Recent trim seed');
+            await click('.date-pop-day[data-iso="2024-12-31"]');
+            await click('.tm-risk-toggle');
+            await click('[data-divisor="1"]');
+            await fill('.tm-price', '54.005');
+            await fill('.tm-date', '2025-01-02');
+            await click('.tm-confirm');
+            await clickNav(page, 'journal');
+            requireState(await textOf(page, '#jsR') === '+1.9R', 'Unexpected closed R ' + await textOf(page, '#jsR'));
+            requireState(!await field('.th-next').isVisible(), 'Empty column');
+            await fill('#dateFrom', '2025-01-01');
+            await field('#dateFrom').press('Enter');
+            requireState((await textOf(page, '#emptyState')).includes('on or after 2025-01-01'), 'One-sided date');
+            await fill('#dateTo', '2025-01-31');
+            await field('#dateTo').press('Enter');
+            requireState((await textOf(page, '#emptyState')).includes('and 2025-01-31'), 'Date range');
+            await click('#dateClear');
+            await field('.trade-row').waitFor();
+            requireState((await textOf(page, '.rail-events')).includes('$54.005'), 'Fill rounded in details');
+            await click('#eqModeSeg [data-seg="r"]');
+            requireState(await textOf(page, '#eqNum') === '+1.9R' && await textOf(page, '#eqPeak') === '+1.9R', 'Chart R differs');
+            for (const width of [390, 901, 1440]) {
+                await page.setViewportSize({ width, height: 850 });
+                for (const scale of [100, 130]) {
+                    const issues = await page.evaluate(scale => {
+                        document.documentElement.style.fontSize = scale + '%';
+                        const pnl = document.querySelector('#jsPnl');
+                        const original = pnl.textContent;
+                        const failures = [];
+                        for (const value of ['+$1,234,567.89', '−$9,999,999.99']) {
+                            pnl.textContent = value;
+                            const card = pnl.parentElement;
+                            if (pnl.scrollWidth > pnl.clientWidth || card.scrollWidth > card.clientWidth) failures.push(value);
+                        }
+                        pnl.textContent = original;
+                        return failures;
+                    }, scale);
+                    requireState(!issues.length, 'P&L overflow at ' + width + ' / ' + scale);
+                }
+                await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+                await field('#journalSummary').scrollIntoViewIfNeeded();
+                await shot(page, join(dir, 'journal-' + width + '.png'));
+                await field('.ticker-lookup').focus();
+                await page.keyboard.press('Tab');
+                const row = await field('.trade-row').boundingBox();
+                requireState(row.y >= 66 && row.y + row.height < 850, 'Row obscured at ' + width);
+                await shot(page, join(dir, 'focused-' + width + '.png'));
+            }
+            await shot(page, join(dir, 'after.png'));
+            const r = await textOf(page, '#jsR');
+            await click('.toast:visible .toast-undo');
+            requireState(await textOf(page, '#eqNum') === '+0.1R' && await field('.th-next').isVisible(), 'Undo closing exit');
+            await click('.toast:visible .toast-undo');
+            requireState(!await field('#equityCard').isVisible() && await field('.cell-note').innerText() !== 'Add note', 'Undo trim retained journal');
+            return { ok: true, values: { r, widths: [390, 901, 1440] } };
+        } catch (error) {
+            await shot(page, join(dir, 'failed.png'));
+            throw error;
+        }
+    },
+
     async calculator(page, dir) {
         await clickNav(page, 'positions');
         await page.locator('#calcSection').waitFor({ state: 'visible', timeout: TIMEOUT });
@@ -626,7 +757,11 @@ const CHECKS = {
         if (after !== 'dark') {
             return { ok: false, error: `Color mode did not switch to dark (was ${before}, now ${after}).` };
         }
-        await page.locator('#themeSeg button[data-seg="light"]').click();
+        for (const theme of ['dark', 'oled', 'light']) {
+            await page.locator('#themeSeg button[data-seg="' + theme + '"]').click();
+            const color = await page.locator('#fbScore .inline-dot').first().evaluate(el => getComputedStyle(el).color);
+            if (color !== (theme === 'light' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)')) throw Error(theme + ' separator ' + color);
+        }
         return {
             ok: true,
             values: {

@@ -228,11 +228,11 @@ eq(E.expectedPublishedSession('not-a-date'), null, 'invalid instant has no expec
 
 /* ---- equity curve: cumulative realized P&L + drawdown ---- */
 const eqTrades = [
-    { ticker: 'AAA', entryPrice: 10, initialSL: 9, exits: [
+    { ticker: 'AAA', entryPrice: 10, initialSL: 9, shares: 200, exits: [
         { shares: 100, price: 12, date: '2026-01-02', rMultiple: 2 },
         { shares: 100, price: 9, date: '2026-01-05', rMultiple: -1 },
     ] },
-    { ticker: 'BBB', entryPrice: 20, direction: 'short', initialSL: 21, exits: [
+    { ticker: 'BBB', entryPrice: 20, direction: 'short', initialSL: 21, shares: 50, exits: [
         { shares: 50, price: 18, date: '2026-01-03', rMultiple: 2 },
     ] },
     { ticker: 'ZZZ', entryPrice: 5, initialSL: 4, archived: true, exits: [
@@ -245,7 +245,7 @@ eq(eqc.peak, 300, 'peak equity');
 eq(eqc.peakIndex, 1, 'peak index');
 eq(eqc.current, 200, 'current equity');
 eq(eqc.drawdown, 100, 'drawdown $ from peak');
-eq(eqc.drawdownR, 1, 'drawdown in R');
+eq(eqc.drawdownR, 0.5, 'drawdown in R');
 eq(E.equityCurve([]).points.length, 0, 'no trades → empty curve');
 eq(E.equityCurve([]).drawdown, 0, 'no trades → zero drawdown');
 
@@ -438,6 +438,35 @@ eq(E.normalizeNotes([{ text: 'body', title: '  Setup  ' }])[0].title, 'Setup', '
 eq(E.normalizeNotes([{ text: 'body', title: '   ' }])[0].title, '', 'whitespace-only title is empty');
 eq(E.toNotesCSV([{ createdAt: 't', updatedAt: '', pinned: false, title: 'Head', text: 'Body' }]).split('\n')[0], 'Created,Updated,Pinned,Title,Text', 'notes CSV includes Title');
 eq(E.toNotesCSV([{ createdAt: 't', updatedAt: '', pinned: true, title: 'Head', text: 'Body' }]).split('\n')[1], 't,,yes,Head,Body', 'notes CSV writes title before text');
+
+const partial = { entryPrice: 50, initialSL: 48, shares: 100, exits: [
+    { shares: 10, price: 52, date: '2024-12-31', rMultiple: 1 },
+    { shares: 90, price: 54, date: '2025-01-02', rMultiple: 2 },
+] };
+eq(E.equityCurve([partial]).points.map(p => p.r), [0.1, 1.9], 'partial exits use original risk');
+eq(E.getRealizedR(partial), 1.9, 'closed R agrees with weighted curve');
+const loss = { ...partial, exits: [partial.exits[0], { ...partial.exits[1], price: 48, rMultiple: -1 }] };
+const falling = E.equityCurve([loss]);
+eq([falling.peakR, falling.currentR, falling.drawdownR], [0.1, -0.8, 0.9], 'weighted losing exit');
+const simulated = { ...partial, simulated: true };
+eq(E.computeStats([simulated], 'all').n, 0, 'simulated wins excluded');
+eq(E.equityCurve([simulated]).points.length, 0, 'simulated exits excluded');
+eq(E.accountRisk([{ ...simulated, exits: [] }], 25000).dollars, 0, 'simulated risk excluded');
+for (const preset of ['half-1r', 'third-2r']) {
+    eq(E.buildSellPlan(preset, { valid: true, shares: 1, rps: 2 }, 50).enabled, false, 'no single-share partial');
+}
+
+for (const day of ['2024-02-29', '2025-01-01', '2024-12-31']) eq(E.isCalendarDate(day), true, day);
+for (const day of ['2025-02-29', '2025-04-31', '2025-13-01', '2024-02-29x', '01/02/24']) eq(E.isCalendarDate(day), false, day);
+const precise = { ...partial, exits: [{ shares: 3, price: 52.125, date: '2025-01-01' }] };
+eq(E.equityCurve([precise]).currentR, 0.0319, 'sub-cent exit contribution');
+eq(E.toCSV([precise]).includes('3@52.125'), true, 'export preserves fill precision');
+eq(E.equityCurve([{ ...partial, direction: 'short', initialSL: 52 }]).currentR, -1.9, 'short partial exits');
+eq(E.equityCurve([{ ...partial, shares: null }]).currentR, 0, 'unknown size does not assume a full exit');
+const differentPeaks = E.equityCurve([partial, {
+    entryPrice: 10, initialSL: 9.99, shares: 1, exits: [{ date: '2025-01-03', shares: 1, price: 9.97 }],
+}, { entryPrice: 10, initialSL: 5, shares: 100, exits: [{ date: '2025-01-04', shares: 100, price: 11 }] }]);
+eq([differentPeaks.peakIndex, differentPeaks.peakIndexR], [3, 1], 'dollar and R peaks differ');
 
 console.log(fail ? `\n${pass} passed, ${fail} FAILED` : `${pass}/${pass} passed`);
 process.exit(fail ? 1 : 0);

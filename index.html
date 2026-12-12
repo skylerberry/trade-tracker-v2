@@ -564,10 +564,11 @@
                     <div class="r-ladder" id="rLine" role="group" aria-label="R prices — select a price to copy" hidden></div>
                     <div class="r-ladder-note" id="rLineNote" hidden>
                         <span data-icon="clipboard" aria-hidden="true"></span>
-                        <span id="rLineNoteText">Select a price to copy · calculator fields stay unchanged</span>
+                        <span id="rLineNoteText">Select a price to copy<span class="inline-dot" aria-hidden="true">•</span>calculator fields stay unchanged</span>
                     </div>
                 </div>
 
+                <button type="button" id="historicalTrade" class="tiny-link" hidden>Log historical or simulated trade</button>
                 <div class="log-row">
                     <button id="logTradeBtn" class="btn btn-primary btn-log" aria-disabled="true">Log trade</button>
                     <div id="logConfirm" class="log-confirm" hidden>
@@ -638,17 +639,19 @@
                         <div class="field"><label for="fTicker">Ticker</label><input type="text" id="fTicker" required maxlength="8" style="text-transform:uppercase"></div>
                         <div class="field"><label for="fEntry">Entry price</label><input type="text" inputmode="decimal" id="fEntry" required></div>
                         <div class="field">
-                            <label id="fDateLabel">Entry date</label>
-                            <button type="button" class="date-field date-field-block" id="fDateBtn" aria-labelledby="fDateLabel" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop">
-                                <span class="date-field-value"></span>
-                                <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
-                            </button>
-                            <input type="hidden" id="fDate" value="">
+                            <label id="fDateLabel" for="fDate">Entry date (YYYY-MM-DD)</label>
+                            <div class="date-field date-field-block">
+                                <input type="text" id="fDate" placeholder="YYYY-MM-DD" aria-label="Entry date (YYYY-MM-DD)" title="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                                <button type="button" class="calendar-button" id="fDateBtn" aria-labelledby="fDateLabel" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop">
+                                    <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
+                                </button>
+                            </div>
                         </div>
                         <div class="field"><label for="fShares">Shares <span class="label-opt">blank if unknown</span></label><input type="text" inputmode="numeric" id="fShares"></div>
                         <div class="field"><label for="fInitialSL">Initial stop</label><input type="text" inputmode="decimal" id="fInitialSL" required></div>
                         <div class="field"><label for="fCurrentSL">Current stop <button type="button" id="fCopyInitial" class="tiny-link" tabindex="-1">= initial</button></label><input type="text" inputmode="decimal" id="fCurrentSL"></div>
                     </div>
+                    <label class="sim-check"><input type="checkbox" id="fSimulated"> <span>Simulation<span class="inline-dot" aria-hidden="true">•</span>exclude from performance and open risk</span></label>
                     <div class="form-status-note" id="formStatusNote">Status updates when you trim or exit from the row.</div>
                     <div class="form-actions">
                         <button type="button" id="formCancel" class="btn btn-ghost">Cancel</button>
@@ -686,7 +689,7 @@
             </div>
         </div>
     </div>
-    <p class="journal-scope" id="journalScope" hidden>Closed trades · all time</p>
+    <p class="journal-scope" id="journalScope" hidden>Closed trades<span class="inline-dot" aria-hidden="true">•</span>all time</p>
     <div class="journal-summary" id="journalSummary" hidden>
         <div class="js-stat"><span class="js-label"><span class="js-full">Profit &amp; loss</span><span class="js-abbr">P&amp;L</span></span><span id="jsPnl">—</span></div>
         <div class="js-stat"><span class="js-label">Win rate</span><span id="jsWinRate">—</span></div>
@@ -751,22 +754,25 @@
             <div class="filters-tools">
                 <label class="search-field" id="searchField">
                     <span class="search-ic" data-icon="search" aria-hidden="true"></span>
-                    <input type="search" id="tradeSearch" placeholder="Search trades…" aria-label="Search trades" autocomplete="off" spellcheck="false">
+                    <input type="search" id="tradeSearch" placeholder="Search trades &amp; notes…" aria-label="Search trades &amp; notes" autocomplete="off" spellcheck="false">
                     <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden><span data-icon="x" aria-hidden="true"></span></button>
                 </label>
                 <div class="date-range" id="dateRange">
-                    <input type="hidden" id="dateFrom" value="">
-                    <input type="hidden" id="dateTo" value="">
                     <div class="date-fields">
-                    <button type="button" class="date-field is-empty" id="dateFromBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="From date">
-                        <span class="date-field-value">From</span>
-                        <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
-                    </button>
+                    <span id="dateScope">Entry date</span>
+                    <div class="date-field">
+                        <input type="text" id="dateFrom" placeholder="From" aria-label="From (YYYY-MM-DD)" title="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                        <button type="button" class="calendar-button is-empty" id="dateFromBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="From date">
+                            <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     <span class="date-sep">–</span>
-                    <button type="button" class="date-field is-empty" id="dateToBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="To date">
-                        <span class="date-field-value">To</span>
-                        <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
-                    </button>
+                    <div class="date-field">
+                        <input type="text" id="dateTo" placeholder="To" aria-label="To (YYYY-MM-DD)" title="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                        <button type="button" class="calendar-button is-empty" id="dateToBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="To date">
+                            <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     </div>
                     <span class="date-clear-slot">
                         <button type="button" id="dateClear" class="icon-btn date-clear danger" data-tip="Clear date filter" aria-label="Clear date filter">
@@ -920,7 +926,7 @@
             <div class="compound-main">
                 <div class="compound-map">
                     <div class="compound-table-head">
-                        <div class="compound-table-kicker">The full map · click a column to read that rate below <span class="compound-table-more" id="compoundTableMore" hidden> · scroll for the rest</span></div>
+                        <div class="compound-table-kicker">The full map<span class="inline-dot" aria-hidden="true">•</span>click a column to read that rate below <span class="compound-table-more" id="compoundTableMore" hidden><span class="inline-dot" aria-hidden="true">•</span>scroll for the rest</span></div>
                         <div class="compound-table-key" aria-hidden="true">
                             <span class="ck ck-white">$100K+</span>
                             <span class="ck ck-green">$1M+</span>
@@ -1025,7 +1031,7 @@
 </main>
 
 <footer class="app-footer">
-    <span><a href="https://skyler.tools" target="_blank" rel="noopener">skyler.tools</a> <span class="footer-product">Trader Tools Suite</span> · local-first · <button id="footerAbout" class="tiny-link">about</button> · <button id="footerBackup" class="tiny-link">backup</button> · <button id="footerFaq" class="tiny-link">faq</button> · <button id="footerFeedback" class="tiny-link">feedback</button></span>
+    <span><a href="https://skyler.tools" target="_blank" rel="noopener">skyler.tools</a> <span class="footer-product">Trader Tools Suite</span><span class="inline-dot" aria-hidden="true">•</span>local-first<span class="inline-dot" aria-hidden="true">•</span><button id="footerAbout" class="tiny-link">about</button><span class="inline-dot" aria-hidden="true">•</span><button id="footerBackup" class="tiny-link">backup</button><span class="inline-dot" aria-hidden="true">•</span><button id="footerFaq" class="tiny-link">faq</button><span class="inline-dot" aria-hidden="true">•</span><button id="footerFeedback" class="tiny-link">feedback</button></span>
     <span class="footer-byline">made with <span class="footer-marks"><span class="footer-heart" data-icon="heart" aria-hidden="true"></span><span class="footer-plus" aria-hidden="true">+</span><span class="footer-coffee" data-icon="coffee" aria-hidden="true"></span></span> by <a class="footer-handle" href="https://x.com/skylerber" target="_blank" rel="noopener">@skylerber</a> on <a class="footer-x" href="https://x.com/skylerber" target="_blank" rel="noopener" aria-label="@skylerber on X"><span data-icon="x-logo" aria-hidden="true"></span></a></span>
 </footer>
 
@@ -1088,23 +1094,23 @@
         <div class="field">
             <label><span class="tm-shares-label">Shares to sell</span> <span class="tm-remaining label-opt"></span></label>
             <input type="text" inputmode="numeric" class="tm-shares">
-            <div class="seg seg-fractions tm-frac-seg">
-                <span class="seg-pill" aria-hidden="true"></span>
-                <button data-seg="0.5" tabindex="-1">½</button>
-                <button data-seg="0.333" tabindex="-1">⅓</button>
-                <button data-seg="0.25" tabindex="-1">¼</button>
-                <button data-seg="1" tabindex="-1">All</button>
+            <div class="tm-frac-seg" role="group" aria-label="Fraction of remaining shares">
+                <button type="button" data-divisor="2">½<small></small></button>
+                <button type="button" data-divisor="3">⅓<small></small></button>
+                <button type="button" data-divisor="4">¼<small></small></button>
+                <button type="button" data-divisor="1">All<small></small></button>
             </div>
             <div class="tm-risk-note" id="tmRiskNote"></div>
         </div>
         <div class="tm-row2">
             <div class="field">
-                <label>Date</label>
-                <button type="button" class="date-field date-field-block tm-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="Exit date">
-                    <span class="date-field-value"></span>
-                    <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
-                </button>
-                <input type="hidden" class="tm-date" value="">
+                <label>Exit date (YYYY-MM-DD)</label>
+                <div class="date-field date-field-block">
+                    <input type="text" class="tm-date" placeholder="YYYY-MM-DD" aria-label="Exit date (YYYY-MM-DD)" title="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                    <button type="button" class="calendar-button tm-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePop" aria-label="Exit date">
+                        <span class="date-field-ic" data-icon="calendar-days" aria-hidden="true"></span>
+                    </button>
+                </div>
             </div>
             <div class="field">
                 <label>New stop <span class="label-opt">(optional)</span> <button class="tiny-link tm-be" tabindex="-1">BE</button></label>
@@ -1274,7 +1280,7 @@
                             <span class="pm-num">2</span>
                             <div class="pm-step-copy">
                                 <span><span class="pm-check" aria-hidden="true">✓</span> <b>gist</b> — already ticked</span>
-                                <span class="pm-sub">far down the list · leave the rest unchecked</span>
+                                <span class="pm-sub">far down the list<span class="inline-dot" aria-hidden="true">•</span>leave the rest unchecked</span>
                             </div>
                         </div>
                         <span class="pm-skel" aria-hidden="true"></span>

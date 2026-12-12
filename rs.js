@@ -121,7 +121,7 @@ const RANK_HISTORY = (() => {
         }).join('');
         const start = dates[0] ? new Date(dates[0] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
         const end = dates[dates.length - 1] ? new Date(dates[dates.length - 1] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
-        $('period').textContent = `${start} – ${end} · ${WINDOWS[win] || win} · vs ${bench}`;
+        MOTION.setLabel($('period'), `${start} – ${end} · ${WINDOWS[win] || win} · vs ${bench}`);
         $('count').textContent = `${n} theme${n === 1 ? '' : 's'}`;
         const rows = ids.map(id => {
             const rank = latestDense[id];
@@ -159,7 +159,7 @@ const RANK_HISTORY = (() => {
         const dense = sessionRanks(session, ids, win, bench);
         const date = new Date(session.asOf + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
         tip.hidden = false;
-        tip.textContent = `${names[id] || id} · ${date} · #${dense[id] ?? '—'}`;
+        MOTION.setLabel(tip, `${names[id] || id} · ${date} · #${dense[id] ?? '—'}`);
         tip.style.left = `${event.clientX}px`;
         tip.style.top = `${event.clientY}px`;
     }
@@ -206,7 +206,7 @@ const RANK_HISTORY = (() => {
             const asOf = catalog && catalog.asOf;
             if (asOf && $('asof')) {
                 const asOfDate = new Date(asOf + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-                $('asof').textContent = `Updated after the close · ${asOfDate}`;
+                MOTION.setLabel($('asof'), `Updated after the close · ${asOfDate}`);
                 const chip = $('asof').closest('.date');
                 if (chip && typeof ENGINE !== 'undefined' && ENGINE.expectedPublishedSession) {
                     chip.classList.toggle('is-stale', asOf < ENGINE.expectedPublishedSession());

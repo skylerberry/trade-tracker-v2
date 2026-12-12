@@ -178,9 +178,9 @@ const COMPOUND = (() => {
         const pt = p.path[inspectYear] || p.path[p.path.length - 1];
         const title = $('compoundChartTitle');
         if (title) {
-            title.textContent = inspectYear === 0
+            MOTION.setLabel(title, inspectYear === 0
                 ? `Today · ${formatExact(pt.value)}`
-                : `Year ${inspectYear} · ${formatCompact(pt.value)}`;
+                : `Year ${inspectYear} · ${formatCompact(pt.value)}`);
         }
         const slider = $('compoundYearScrub');
         if (slider && Number(slider.value) !== inspectYear) slider.value = String(inspectYear);
@@ -269,7 +269,7 @@ const COMPOUND = (() => {
             $('compoundHeroEnd').innerHTML = `<span class="compound-hero-value">${formatCompact(p.yEnd)}</span><span class="compound-hero-meta">after 10 years</span>`;
         }
         if ($('compoundHeroRate')) {
-            $('compoundHeroRate').innerHTML = `<span class="hi hi-accent">${selectedRate}% a year</span> on ${formatExact(startingCapital)} · ${formatMultiplier(p.yEnd)} your starting capital`;
+            $('compoundHeroRate').innerHTML = `<span class="hi hi-accent">${selectedRate}% a year</span> on ${formatExact(startingCapital)}<span class="inline-dot" aria-hidden="true">•</span>${formatMultiplier(p.yEnd)} your starting capital`;
         }
         if ($('compoundHeroPace')) {
             $('compoundHeroPace').textContent = `That pace is ${formatPct(p.monthlyPct)} a month, or ${formatPct(p.sessionPct)} a session across 252 sessions — every year, with no down years.`;
@@ -288,7 +288,7 @@ const COMPOUND = (() => {
                 <span class="compound-split-growth" style="width:${Math.round(growthShare * 100)}%"></span>
             </div>
             <div class="compound-split-copy">
-                ${addedLabel} ${formatCompact(Math.abs(p.added))} · growth creates <span class="hi hi-gain">${formatCompact(p.growth)}</span>
+                ${addedLabel} ${formatCompact(Math.abs(p.added))}<span class="inline-dot" aria-hidden="true">•</span>growth creates <span class="hi hi-gain">${formatCompact(p.growth)}</span>
             </div>
         `;
     }

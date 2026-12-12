@@ -457,8 +457,22 @@ const MOTION = (() => {
         });
     }
 
+    // Only split app labels. User-authored text stays literal.
+    function setLabel(el, text) {
+        const parts = String(text).split(' · ');
+        el.replaceChildren(parts[0]);
+        for (const part of parts.slice(1)) {
+            const dot = document.createElement('span');
+            dot.className = 'inline-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.textContent = '•';
+            el.append(dot, part);
+        }
+    }
+
     return {
-        reduceMotion, Spring, SPRINGS, makeSpring, addDriver,
+        separator: '<span class="inline-dot" aria-hidden="true">•</span>',
+        setLabel, reduceMotion, Spring, SPRINGS, makeSpring, addDriver,
         flipPill, segmented, springKeyframes,
         modalEnter, modalExit, splashEnter, roller, rollerUpdate, wobble, letterReveal,
         collapsible, toastEnter, rowEnter, collapseAway, flash,
