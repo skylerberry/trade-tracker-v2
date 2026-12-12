@@ -178,7 +178,7 @@ const THEME_TRACKER = (() => {
     function renderFeedback() {
         if (!query) { $('searchFeedback').innerHTML = ''; return; }
         const hidden = Object.values(data.companies).filter(c => `${c.ticker} ${c.name}`.toLowerCase().includes(query)).map(c => ({ c, reasons: filterReasons(c, options()) })).filter(x => x.reasons.length);
-        $('searchFeedback').innerHTML = hidden.length ? `<div class="search-feedback"><div class="feedback-heading">${count(hidden.length, 'matching name')} hidden by filters</div>${hidden.map(({ c, reasons }) => `<div class="hidden-match"><div><strong>${escapeHtml(c.ticker)}</strong><span>${escapeHtml(c.name)}</span><small>${escapeHtml(reasons.join(' · '))}</small>${query === c.ticker.toLowerCase() && c.does ? `<p class="search-company-does">${escapeHtml(c.does)}</p>` : ''}</div><button type="button" data-reveal="${escapeHtml(c.ticker)}">Adjust filters & reveal</button></div>`).join('')}</div>` : '';
+        $('searchFeedback').innerHTML = hidden.length ? `<div class="search-feedback"><div class="feedback-heading">${count(hidden.length, 'matching name')} hidden by filters</div>${hidden.map(({ c, reasons }) => `<div class="hidden-match"><div><strong>${escapeHtml(c.ticker)}</strong><span>${escapeHtml(c.name)}</span><small>${reasons.map(escapeHtml).join('<span class="inline-dot" aria-hidden="true">•</span>')}</small>${query === c.ticker.toLowerCase() && c.does ? `<p class="search-company-does">${escapeHtml(c.does)}</p>` : ''}</div><button type="button" data-reveal="${escapeHtml(c.ticker)}">Adjust filters & reveal</button></div>`).join('')}</div>` : '';
     }
 
     function render() {
@@ -213,7 +213,7 @@ const THEME_TRACKER = (() => {
             selected = themeForTicker(data, ticker)?.id || null;
         }
         const themes = computeThemes(data, options());
-        $('counts').textContent = `${count(themes.length, 'theme')} · ${count(new Set(themes.flatMap(t => t.rows.map(c => c.ticker))).size, 'name')}`;
+        MOTION.setLabel($('counts'), `${count(themes.length, 'theme')} · ${count(new Set(themes.flatMap(t => t.rows.map(c => c.ticker))).size, 'name')}`);
         if ($('belowLegend')) $('belowLegend').hidden = !selected;
         const active = (minAdr !== 1.5 ? 1 : 0) + (minDv !== 5 ? 1 : 0) + (aboveOnly ? 1 : 0) + (above10 ? 1 : 0) + (above21 ? 1 : 0) + (above200 ? 1 : 0) + (max52 != null ? 1 : 0);
         $('filterBadge').textContent = active || '';
@@ -408,7 +408,7 @@ const THEME_TRACKER = (() => {
             for (const [ticker, c] of Object.entries(data.companies)) { c.ticker = ticker; c.ret ||= {}; }
             const asOfDate = new Date(data.asOf + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
             const asof = $('asof');
-            asof.textContent = `Updated after the close · ${asOfDate}`;
+            MOTION.setLabel(asof, `Updated after the close · ${asOfDate}`);
             asof.title = `Market data as of ${data.asOf}`;
             const chip = asof.closest('.date');
             if (chip) {

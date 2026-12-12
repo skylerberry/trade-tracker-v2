@@ -119,10 +119,15 @@ const ENGINE = (() => {
         if (!m) return null;
         return new Date(+m[1], +m[2] - 1, +m[3]);
     }
+    function isCalendarDate(value) {
+        const d = parseLocalDate(value);
+        return !!d && value.length === 10 && d.getFullYear() === Number(value.slice(0, 4))
+            && d.getMonth() + 1 === Number(value.slice(5, 7)) && d.getDate() === Number(value.slice(8));
+    }
     function fmtDateShort(iso) {
         const d = parseLocalDate(iso);
         if (!d) return '—';
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     /* ---------- risk per share (cents-normalized) ---------- */
@@ -193,11 +198,22 @@ const ENGINE = (() => {
     }
     /* Realized R relative to ORIGINAL risk (shares × rps). */
     function getRealizedR(trade) {
-        const pnl = getRealizedPnL(trade);
+        if (!getOriginalShares(trade) || !tradeRiskPerShare(trade)) return null;
+        let total = 0;
+        for (const exit of trade.exits || []) {
+            const contribution = exitContributionR(trade, exit);
+            if (contribution === null) return null;
+            total += contribution;
+        }
+        return round4(total);
+    }
+    function exitContributionR(trade, exit) {
+        if (!isNum(trade.entryPrice) || !isNum(exit.price) || !isNum(exit.shares)) return null;
+        const pnl = exit.shares * directionalMove(trade.entryPrice, exit.price, trade);
         const rps = tradeRiskPerShare(trade);
         const orig = getOriginalShares(trade);
-        if (pnl === null || rps === null || orig === null || orig === 0) return null;
-        return round4(pnl / (rps * orig));
+        if (rps === null || orig === null) return null;
+        return pnl / (rps * orig);
     }
 
     /* ---------- open risk / freeroll ---------- */
@@ -345,6 +361,7 @@ const ENGINE = (() => {
         const sign = directionSign(direction);
         const exitAction = direction === 'short' ? 'cover' : 'sell';
         const t = [];
+        if (calc.shares < 2 && ['half-1r', 'third-2r'].includes(preset)) return { enabled: false, preset, targets: [] };
         if (preset === 'half-1r') {
             t.push({ id: 'sp1', rLevel: 1, price: round2(entry + sign * calc.rps), shares: Math.ceil(calc.shares / 2), action: exitAction, status: 'pending' });
         } else if (preset === 'third-2r') {
@@ -383,7 +400,9 @@ const ENGINE = (() => {
                         : (isNum(t.newStop) ? t.newStop : trade.entryPrice),
                 };
             })
-            .filter(t => t.price !== null);
+            .filter(t => t.price !== null && (t.isStopRaise ||
+                !['half-1r', 'third-2r'].includes(trade.sellPlan.preset) ||
+                t.shares < (getRemainingShares(trade) ?? Infinity)));
     }
     function rebasePendingTargets(trade) {
         if (!Array.isArray(trade?.sellPlan?.targets)) return trade;
@@ -496,6 +515,7 @@ const ENGINE = (() => {
         const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         // archived trades stay in the stats — archiving must not erase history (v1)
         const closed = trades.filter(t => {
+            if (t.simulated) return false;
             const s = deriveStatus(t.archived ? { ...t, archived: false } : t);
             if (s !== 'closed' && s !== 'stopped') return false;
             if (scope === 'month') {
@@ -534,6 +554,7 @@ const ENGINE = (() => {
     function accountRisk(trades, account) {
         let dollars = 0, anyOpen = false, anyRisk = false, unknown = 0;
         for (const t of trades) {
+            if (t.simulated) continue;
             const s = deriveStatus(t);
             if (s === 'closed' || s === 'stopped' || s === 'archived') continue;
             anyOpen = true;
@@ -559,6 +580,7 @@ const ENGINE = (() => {
     function staleTrades(trades, days = 5) {
         const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
         return trades.filter(t => {
+            if (t.simulated) return false;
             const s = deriveStatus(t);
             if (s === 'closed' || s === 'stopped' || s === 'archived') return false;
             const dates = [t.entryDate, lastExitDate(t), t.updatedAt?.slice(0, 10)].filter(Boolean);
@@ -969,29 +991,30 @@ const ENGINE = (() => {
     function equityCurve(trades) {
         const events = [];
         for (const t of trades || []) {
-            if (t.archived) continue;
+            if (t.archived || t.simulated) continue;
             for (const x of (t.exits || [])) {
                 if (!x.date || !isNum(x.price) || !isNum(x.shares)) continue;
                 events.push({
                     date: x.date,
                     ticker: t.ticker,
                     pnl: round2(x.shares * directionalMove(t.entryPrice, x.price, t)),
-                    r: isNum(x.rMultiple) ? x.rMultiple : null,
+                    r: exitContributionR(t, x),
                 });
             }
         }
         events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
         const points = [];
-        let cum = 0, cumR = 0, peak = 0, peakR = 0, peakIndex = -1;
+        let cum = 0, cumR = 0, peak = 0, peakR = 0, peakIndex = -1, peakIndexR = -1;
         events.forEach((e, i) => {
             cum = round2(cum + e.pnl);
-            if (e.r !== null) cumR = round4(cumR + e.r);
-            points.push({ date: e.date, ticker: e.ticker, value: cum, r: cumR });
-            if (cum >= peak) { peak = cum; peakR = cumR; peakIndex = i; }
+            if (e.r !== null) cumR += e.r;
+            points.push({ date: e.date, ticker: e.ticker, value: cum, r: round4(cumR) });
+            if (cum >= peak) { peak = cum; peakIndex = i; }
+            if (cumR >= peakR) { peakR = cumR; peakIndexR = i; }
         });
         return {
-            points, peak, peakR, peakIndex,
-            current: cum, currentR: cumR,
+            points, peak, peakR: round4(peakR), peakIndex, peakIndexR,
+            current: cum, currentR: round4(cumR),
             drawdown: round2(Math.max(0, peak - cum)),
             drawdownR: round4(Math.max(0, peakR - cumR)),
         };
@@ -1003,13 +1026,13 @@ const ENGINE = (() => {
             const s = String(v ?? '');
             return /[",\n\t]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         };
-        const head = ['Ticker', 'Direction', 'Entry Date', 'Entry', 'Initial Stop', 'Current Stop', 'Shares', 'Remaining', 'Realized P&L', 'Realized R', 'Status', 'Exits', 'Journal'];
+        const head = ['Ticker', 'Direction', 'Entry Date', 'Entry', 'Initial Stop', 'Current Stop', 'Shares', 'Remaining', 'Realized P&L', 'Realized R', 'Status', 'Exits', 'Journal', 'Simulation'];
         const rows = trades.map(t => {
-            const exits = (t.exits || []).map(x => `${x.shares}@${isNum(x.price) ? x.price.toFixed(2) : '?'} ${x.date || ''}`.trim()).join('; ');
+            const exits = (t.exits || []).map(x => `${x.shares}@${isNum(x.price) ? x.price : '?'} ${x.date || ''}`.trim()).join('; ');
             const journal = normalizeJournal(t).map(entry => `${entry.createdAt} [${entry.kind}] ${entry.text}`).join('; ');
             return [t.ticker, directionOf(t), t.entryDate || '', t.entryPrice ?? '', t.initialSL ?? '', t.currentSL ?? '',
                 getOriginalShares(t) ?? '', getRemainingShares(t) ?? '',
-                getRealizedPnL(t) ?? '', getRealizedR(t) ?? '', deriveStatus(t), exits, journal].map(esc).join(sep);
+                getRealizedPnL(t) ?? '', getRealizedR(t) ?? '', deriveStatus(t), exits, journal, t.simulated ? 'yes' : 'no'].map(esc).join(sep);
         });
         return [head.join(sep), ...rows].join('\n');
     }
@@ -1028,10 +1051,10 @@ const ENGINE = (() => {
 
     return {
         round2, round4, isNum, directionOf, directionSign, directionalMove, normalizeJournal, normalizeNotes, sortNotes, notePreview, normalizeAudit,
-        todayLocalISO, parseLocalDate, fmtDateShort,
+        todayLocalISO, parseLocalDate, isCalendarDate, fmtDateShort,
         riskPerShare, tradeRiskPerShare, planRiskPerShare, targetPrice, computeExitR,
         getOriginalShares, getRemainingShares, soldShares,
-        getRealizedPnL, getRealizedR, currentStop, getOpenRiskDollars, isFreeRolled,
+        getRealizedPnL, getRealizedR, exitContributionR, currentStop, getOpenRiskDollars, isFreeRolled,
         deriveStatus, statusLabel,
         calcPosition, calcOptionPosition, buildSellPlan, plannedShares, pendingTargets, rebasePendingTargets,
         applyAdjustmentDiff, breakevenStop, freerollSharesAtPrice,
