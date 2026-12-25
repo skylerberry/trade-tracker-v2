@@ -7359,5 +7359,213 @@
   },
   "CPT": {
     "does": "Owns apartment communities and collects monthly rent from residents."
+  },
+  "AAUC": {
+    "name": "Allied Gold",
+    "does": "Mines gold in Mali, Ivory Coast, and Ethiopia and sells the metal."
+  },
+  "ADRX": {
+    "name": "ADARx Pharmaceuticals",
+    "does": "Develops experimental gene-silencing drugs, led by one for a rare disease that causes sudden swelling attacks; not selling a drug yet."
+  },
+  "AGLT": {
+    "name": "Agility Robotics",
+    "does": "Makes Digit, a two-legged robot that carries bins in warehouses and factories, and charges customers a yearly fee to use it."
+  },
+  "AIP": {
+    "name": "Arteris",
+    "does": "Licenses designs for the wiring that moves data around inside a computer chip, and collects fees and royalties from chipmakers."
+  },
+  "ALMR": {
+    "name": "Alamar Biosciences",
+    "does": "Sells lab machines and test kits that let researchers and drugmakers measure tiny amounts of protein in blood."
+  },
+  "ANT": {
+    "name": "Anthropic",
+    "does": "Builds the Claude AI models and charges businesses, developers, and individuals to use them, by usage or by subscription."
+  },
+  "ARDX": {
+    "name": "Ardelyx",
+    "does": "Sells Ibsrela for irritable bowel syndrome with constipation and Xphozah for lowering phosphorus in kidney dialysis patients."
+  },
+  "AVBP": {
+    "name": "ArriVent BioPharma",
+    "does": "Tests a lung-cancer pill that is approved in China but not in the U.S., plus other targeted cancer drugs; not selling a drug yet."
+  },
+  "AVLN": {
+    "name": "Avalyn Pharma",
+    "does": "Tests inhaled versions of existing drugs for pulmonary fibrosis, a disease that scars the lungs; not selling a drug yet."
+  },
+  "BRVE": {
+    "name": "Braveheart Bio",
+    "does": "Tests an experimental pill for people whose heart muscle is too thick to pump properly; not selling a drug yet."
+  },
+  "CBIO": {
+    "name": "Crescent Biopharma",
+    "does": "Develops an experimental dual-action antibody meant to treat a range of solid tumors; not selling a drug yet."
+  },
+  "CGEM": {
+    "name": "Cullinan Therapeutics",
+    "does": "Tests a drug for lupus, rheumatoid arthritis, and Sjogren's disease, and has a stake in a lung-cancer pill its partner is seeking approval to sell."
+  },
+  "CNX": {
+    "name": "CNX Resources",
+    "does": "Drills for natural gas in Appalachia, moves it through its own pipelines, and sells it."
+  },
+  "COAG": {
+    "name": "Hemab Therapeutics",
+    "does": "Develops experimental treatments that aim to prevent bleeding in people with rare clotting disorders; not selling a drug yet."
+  },
+  "CRVS": {
+    "name": "Corvus Pharmaceuticals",
+    "does": "Tests an experimental pill for eczema, a rare type of lymphoma, and other immune diseases; not selling a drug yet."
+  },
+  "CSTL": {
+    "name": "Castle Biosciences",
+    "does": "Sells lab tests that help doctors judge how dangerous a skin cancer is or whether a damaged esophagus could turn cancerous."
+  },
+  "CTY": {
+    "name": "City Therapeutics",
+    "does": "Develops experimental gene-silencing drugs for blood clots, eye disease, and anemia; not selling a drug yet."
+  },
+  "DMRA": {
+    "name": "Damora Therapeutics",
+    "does": "Develops experimental antibodies for chronic blood cancers driven by one specific gene mutation; not selling a drug yet."
+  },
+  "FLOC": {
+    "name": "Flowco Holdings",
+    "does": "Rents and sells equipment that helps lift oil and gas out of wells and captures escaping gas so producers can sell it."
+  },
+  "FRNM": {
+    "name": "Freenome",
+    "does": "Develops blood tests that screen for cancer early; Abbott sells its FDA-approved colon-cancer test in the U.S. under a license deal."
+  },
+  "FWDI": {
+    "name": "Forward Industries",
+    "does": "Holds a large stash of Solana tokens and earns rewards by staking them; also does product design and engineering for other companies."
+  },
+  "HOS": {
+    "name": "Hornbeck Offshore Services",
+    "does": "Charges oil companies by the day for ships, crews, and underwater robots that supply offshore rigs, repair wells, and plug old ones."
+  },
+  "IAM": {
+    "name": "Iambic Therapeutics",
+    "does": "Uses AI to design new drugs, led by an experimental treatment for HER2 cancers, and earns some revenue from research partners."
+  },
+  "IQMX": {
+    "name": "IQM Quantum Computers",
+    "does": "Builds superconducting quantum computers, sells them to research labs, universities, and companies, and offers access over the cloud."
+  },
+  "KARD": {
+    "name": "Kardigan",
+    "does": "Tests experimental drugs for an inherited weak-heart disease, a narrowed heart valve, and severe high blood pressure; not selling a drug yet."
+  },
+  "KLRA": {
+    "name": "Kailera Therapeutics",
+    "does": "Develops experimental obesity drugs, led by a weekly GLP-1-type shot in late-stage trials; not selling a drug yet."
+  },
+  "KMTS": {
+    "name": "Kestra Medical Technologies",
+    "does": "Leases a wearable defibrillator that can shock the heart back into rhythm to patients at risk of cardiac arrest, and bills their insurers."
+  },
+  "LBRX": {
+    "name": "LB Pharmaceuticals",
+    "does": "Tests an experimental drug for schizophrenia and bipolar depression; not selling a drug yet."
+  },
+  "LFTO": {
+    "name": "Liftoff Mobile",
+    "does": "Sells advertising software that helps mobile apps find new users and helps app makers earn money from showing ads."
+  },
+  "LYCA": {
+    "name": "Lycia Therapeutics",
+    "does": "Develops experimental drugs that clear disease-causing proteins from the body to treat food allergies and Graves' disease; not selling a drug yet."
+  },
+  "OGC": {
+    "name": "OceanaGold",
+    "does": "Mines gold and copper in the United States, New Zealand, and the Philippines and sells the metal."
+  },
+  "OLMA": {
+    "name": "Olema Oncology",
+    "does": "Tests an experimental pill for breast cancers that grow in response to estrogen; not selling a drug yet."
+  },
+  "ORIC": {
+    "name": "ORIC Pharmaceuticals",
+    "does": "Tests experimental pills for prostate cancer and lung cancer; not selling a drug yet."
+  },
+  "PBLS": {
+    "name": "Parabilis Medicines",
+    "does": "Develops experimental drugs for hard-to-reach cancer targets inside cells, led by a treatment for desmoid tumors; not selling a drug yet."
+  },
+  "PEPG": {
+    "name": "PepGen",
+    "does": "Tests an experimental RNA drug for myotonic dystrophy, a rare inherited muscle disease; not selling a drug yet."
+  },
+  "PSQL": {
+    "name": "Pasqal",
+    "does": "Builds quantum computers that run on individual atoms, sells them to customers for their own data centers, and offers access over the cloud."
+  },
+  "RAPP": {
+    "name": "Rapport Therapeutics",
+    "does": "Tests an experimental drug for epilepsy and bipolar mania; not selling a drug yet."
+  },
+  "RIGL": {
+    "name": "Rigel Pharmaceuticals",
+    "does": "Sells prescription drugs for low blood platelets, leukemia, and lung, thyroid, and breast cancers."
+  },
+  "SECZ": {
+    "name": "Securitize",
+    "does": "Turns funds and other investments into blockchain tokens for big asset managers, and earns fees for issuing and servicing them."
+  },
+  "SEPN": {
+    "name": "Septerna",
+    "does": "Develops experimental pills for hormone and immune disorders and earns research payments from Novo Nordisk; not selling a drug yet."
+  },
+  "SSMR": {
+    "name": "Sunshine Silver Mining & Refining",
+    "does": "Is working to reopen the Sunshine silver mine in Idaho, which has its own refinery on site; not producing silver yet."
+  },
+  "SVRA": {
+    "name": "Savara",
+    "does": "Is seeking FDA approval to sell an inhaled drug for a rare disease that clogs the lungs; not selling a drug yet."
+  },
+  "TFPM": {
+    "name": "Triple Flag Precious Metals",
+    "does": "Pays miners upfront for a share of the gold and silver their mines produce, without running the mines itself."
+  },
+  "TSHA": {
+    "name": "Taysha Gene Therapies",
+    "does": "Develops an experimental one-time gene therapy for Rett syndrome, a rare disorder of brain development; not selling a drug yet."
+  },
+  "TTI": {
+    "name": "TETRA Technologies",
+    "does": "Sells the heavy salt fluids used to finish oil and gas wells, treats and recycles fracking water, and sells calcium chloride to other industries."
+  },
+  "VIA": {
+    "name": "Via Transportation",
+    "does": "Sells software that cities and transit agencies use to plan and run buses and shared rides, and sometimes runs the service for them."
+  },
+  "VIR": {
+    "name": "Vir Biotechnology",
+    "does": "Tests experimental drugs for hepatitis delta, a serious liver infection, and for solid tumors; not selling a drug yet."
+  },
+  "VSTM": {
+    "name": "Verastem Oncology",
+    "does": "Sells a drug combination for a rare form of ovarian cancer and tests drugs for other cancers driven by the same gene family."
+  },
+  "WBI": {
+    "name": "WaterBridge Infrastructure",
+    "does": "Collects, pipes, recycles, and disposes of the wastewater that comes out of oil and gas wells, mainly in the Permian Basin, for a fee."
+  },
+  "XPRO": {
+    "name": "Expro",
+    "does": "Provides crews and equipment that help oil and gas producers build, test, and maintain wells on land and offshore."
+  },
+  "XXI": {
+    "name": "Twenty One Capital",
+    "does": "Holds a large bitcoin reserve as its main asset and is looking at adding businesses such as bitcoin mining and lending."
+  },
+  "ZYME": {
+    "name": "Zymeworks",
+    "does": "Earns royalties on the cancer drug Ziihera and partner income from the lung drug Yupelri, and develops new cancer antibodies."
   }
 }
