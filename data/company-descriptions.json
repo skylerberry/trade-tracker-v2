@@ -56,7 +56,7 @@
     "does": "Handles back-office work like finance, accounting, and customer operations for large companies, and sells related software and AI tools."
   },
   "APPF": {
-    "name": "APPF",
+    "name": "AppFolio",
     "does": "Sells cloud software that property managers use to collect rent, screen tenants, and run rental buildings."
   },
   "FRO": {
@@ -96,7 +96,7 @@
     "does": "Makes dental implants, braces, aligners, X-ray systems, and office supplies sold to dentists under brands like Nobel Biocare and Ormco."
   },
   "RELY": {
-    "name": "RELY",
+    "name": "Remitly",
     "does": "Lets people send money overseas through an app, charging transfer fees and a spread on the exchange rate."
   },
   "UI": {
@@ -124,8 +124,8 @@
     "does": "Sells investment data, research, and software to investors and advisors, plus PitchBook private-market data and credit ratings."
   },
   "HAE": {
-    "name": "HAE",
-    "does": ""
+    "name": "Haemonetics",
+    "does": "Sells machines and kits that collect plasma and blood, plus hospital devices that manage bleeding and close blood vessels after procedures."
   },
   "TMDX": {
     "name": "TMDX",
@@ -432,8 +432,8 @@
     "does": "Sells software that companies use to store, manage, and secure documents and other business data, mainly through subscriptions and support."
   },
   "DAN": {
-    "name": "DAN",
-    "does": "Makes axles, driveshafts, and other drivetrain parts that car and truck makers use to send power to the wheels."
+    "name": "Dana",
+    "does": "Makes axles, driveshafts, and other drivetrain parts for cars, trucks, and off-highway machines."
   },
   "CALX": {
     "name": "CALX",
@@ -504,7 +504,7 @@
     "does": "Owns midsize tankers that haul crude oil and refined fuels, and collects charter fees from oil companies and traders."
   },
   "FLYW": {
-    "name": "FLYW",
+    "name": "Flywire",
     "does": "Runs a payments platform that helps schools, hospitals, and travel companies collect large and international bills, taking a fee on each transfer."
   },
   "BL": {
@@ -740,8 +740,8 @@
     "does": "Sells auto insurance to higher-risk drivers and small businesses, plus life and supplemental health policies."
   },
   "ADUS": {
-    "name": "ADUS",
-    "does": ""
+    "name": "Addus HomeCare",
+    "does": "Sends caregivers into homes to help elderly and disabled people with daily tasks, plus hospice and home-health nursing, billed mainly to Medicaid and Medicare."
   },
   "ALKT": {
     "name": "ALKT",
@@ -768,7 +768,7 @@
     "does": "Runs online and campus universities such as Strayer and Capella, charging tuition for degrees and job-skills programs."
   },
   "MMED": {
-    "name": "MMED",
+    "name": "MiniMed",
     "does": "Makes insulin pumps, continuous glucose monitors, and related supplies and software for people with diabetes."
   },
   "CBC": {
@@ -1400,7 +1400,7 @@
     "does": "Builds and sells single-family homes, mainly to first-time and first move-up buyers in Sun Belt states, and also offers mortgages and title services."
   },
   "PFSA": {
-    "name": "PFSA",
+    "name": "Profusa",
     "does": "Sells tiny injectable sensors that sit under the skin and continuously report tissue oxygen for wound care and research, and is developing a similar glucose sensor."
   },
   "BAND": {
@@ -1972,8 +1972,8 @@
     "does": "Sells trendy clothes, shoes, and beauty products online to younger shoppers through its Revolve and FWRD sites."
   },
   "HROW": {
-    "name": "HROW",
-    "does": ""
+    "name": "Harrow",
+    "does": "Sells prescription eye drops, gels, and injections that treat dry eye, cataracts, glaucoma, and other eye conditions."
   },
   "NMRK": {
     "name": "NMRK",
@@ -3664,8 +3664,8 @@
     "does": "Refines crude oil into specialty products such as lubricating oils, solvents, waxes, and fuels sold to industrial and consumer-goods makers."
   },
   "GPOR": {
-    "name": "GPOR",
-    "does": ""
+    "name": "Gulfport Energy",
+    "does": "Drills for natural gas in Ohio and Oklahoma and sells the gas, oil, and natural-gas liquids."
   },
   "CRC": {
     "name": "California Resources",
@@ -4092,7 +4092,7 @@
     "does": "Mines gold at operations in Canada, Australia, Finland, and Mexico, then sells the metal."
   },
   "WPM": {
-    "name": "WPM",
+    "name": "Wheaton Precious Metals",
     "does": "Pays miners upfront for the right to buy a share of their gold and silver cheaply, then resells the metal."
   },
   "AU": {
@@ -4268,7 +4268,7 @@
     "does": "Plans to collect metal-rich rocks from the Pacific seafloor and sell the nickel, copper, cobalt, and manganese inside them."
   },
   "ARIS": {
-    "name": "Aris Water Solutions",
+    "name": "Aris Mining",
     "does": "Mines gold underground in Colombia and sells the metal."
   },
   "METC": {
@@ -4556,7 +4556,7 @@
     "does": "Makes and sells PCs, servers, and data-center hardware to consumers and businesses."
   },
   "SMCI": {
-    "name": "Super Micro Computer",
+    "name": "Super Micro Computer Inc",
     "does": "Designs and sells servers and storage racks, especially AI boxes packed with GPUs, to data centers."
   },
   "ANET": {
@@ -5060,7 +5060,7 @@
     "does": "Makes industrial chemicals, mainly polyurethanes used in insulation foam, furniture cushions, coatings, and adhesives."
   },
   "SPCX": {
-    "name": "SPCX",
+    "name": "Space Exploration",
     "does": "Builds reusable rockets and satellites then makes money launching payloads and selling Starlink internet from space."
   },
   "EMBJ": {
@@ -5556,11 +5556,11 @@
     "does": "Builds quantum computers for optimization problems and sells the machines or rents access over the cloud."
   },
   "RGTI": {
-    "name": "Rigetti",
+    "name": "Rigetti Computing",
     "does": "Builds superconducting quantum computers and rents access to them through the cloud."
   },
   "QUBT": {
-    "name": "Quantum Computing Inc.",
+    "name": "Quantum Computing Inc",
     "does": "Makes photonic chips and room-temperature quantum machines that use light to compute, sense, and send data."
   },
   "AVTR": {
@@ -5916,7 +5916,7 @@
     "does": "Flies cheap no-frills flights across the US and nearby countries, then charges extra for bags, seats, and other add-ons."
   },
   "NBIS": {
-    "name": "Nebius",
+    "name": "Nebius Group",
     "does": "Rents GPU computers and cloud space so companies can train and run AI models."
   },
   "CRWV": {
@@ -6112,7 +6112,7 @@
     "does": "Builds and runs data centers and rents GPU computers to AI customers, using power it generates or controls."
   },
   "DPRO": {
-    "name": "DPRO",
+    "name": "Draganfly Inc",
     "does": "Makes professional drones, sensors, and software for police, military, and industrial customers, and also does custom drone engineering."
   },
   "DQ": {
@@ -6328,7 +6328,7 @@
     "does": "Holds shares of cannabis growers and sellers and charges a yearly fee on the assets."
   },
   "MLYS": {
-    "name": "MLYS",
+    "name": "Mineralys Therapeutics",
     "does": "Develops an experimental blood-pressure pill that blocks aldosterone for people whose hypertension still isn't controlled."
   },
   "MNKD": {
@@ -6420,7 +6420,7 @@
     "does": "Makes solar cables, connectors, and battery gear for installers, and also sells high-performance computer servers."
   },
   "PNRG": {
-    "name": "PNRG",
+    "name": "PrimeEnergy Resources",
     "does": "Acquires and operates oil and gas wells in Texas and Oklahoma, then sells the crude and gas."
   },
   "PSIX": {
@@ -6496,7 +6496,7 @@
     "does": "Buys web traffic and runs sites such as MapQuest, then gets paid when ads and search results are shown to those visitors."
   },
   "SWMR": {
-    "name": "SWMR",
+    "name": "Swarmer Inc",
     "does": "Sells software that lets one operator command many military drones so they fly and fight as a group."
   },
   "TEN": {
@@ -6536,7 +6536,7 @@
     "does": "Sells solar panels, batteries, inverters, and software that homes and businesses use to generate and store solar power."
   },
   "TYRA": {
-    "name": "TYRA",
+    "name": "Tyra Biosciences",
     "does": "Develops experimental pills meant to treat a common form of dwarfism and some bladder cancers; not selling a drug yet."
   },
   "VEEE": {
@@ -6653,7 +6653,8 @@
     "does": "Designs and sells athletic shoes, clothes, and gear under the Nike, Jordan, and Converse brands."
   },
   "TMO": {
-    "does": "Sells lab instruments, chemicals, and supplies to scientists and drugmakers, and also manufactures medicines for other companies."
+    "does": "Sells lab instruments, chemicals, and supplies to scientists and drugmakers, and also manufactures medicines for other companies.",
+    "name": "Thermo Fisher Scientific"
   },
   "TJX": {
     "does": "Runs T.J. Maxx, Marshalls, and HomeGoods stores that sell leftover brand-name clothes and home goods cheaper than full-price retailers."
@@ -7091,7 +7092,8 @@
     "does": "Takes deposits and makes consumer and business loans through KeyBank branches, and also does wealth management and capital-markets work."
   },
   "LH": {
-    "does": "Runs labs that process blood and other medical tests for doctors and hospitals, and does lab work for drug companies running trials."
+    "does": "Runs labs that process blood and other medical tests for doctors and hospitals, and does lab work for drug companies running trials.",
+    "name": "Labcorp"
   },
   "HST": {
     "does": "Owns upscale hotels under brands like Marriott and Hilton and collects room, food, and meeting revenue from guests."
@@ -7166,7 +7168,8 @@
     "does": "Runs freight trains across Canada and into the US, charging to haul grain, oil, cars, containers, and other cargo."
   },
   "COO": {
-    "does": "Makes contact lenses sold through eye doctors and also sells fertility products, IUDs, and women's-health devices to clinics."
+    "does": "Makes contact lenses sold through eye doctors and also sells fertility products, IUDs, and women's-health devices to clinics.",
+    "name": "Cooper Companies"
   },
   "WTW": {
     "does": "Brokers commercial insurance and advises companies on pensions, benefits, and pay, earning commissions and consulting fees."
@@ -7220,7 +7223,8 @@
     "does": "Owns casino buildings and land and leases them to gaming companies that run the casinos."
   },
   "GME": {
-    "does": "Sells new and used video games, consoles, accessories, and collectibles from stores and its website."
+    "does": "Sells new and used video games, consoles, accessories, and collectibles from stores and its website.",
+    "name": "GameStop Corp. Class A"
   },
   "EXR": {
     "does": "Owns and operates self-storage buildings and collects rent from people and businesses who rent units."
@@ -7359,5 +7363,48 @@
   },
   "CPT": {
     "does": "Owns apartment communities and collects monthly rent from residents."
+  },
+  "UAVS": {
+    "name": "AgEagle Aerial Systems",
+    "does": "Makes drones and aerial cameras for farms, mapping, and defense, and sells the sensors that go on them."
+  },
+  "ATEC": {
+    "name": "Alphatec",
+    "does": "Makes spinal implants, surgical tools, and imaging systems that surgeons use to treat back disorders."
+  },
+  "CLYM": {
+    "name": "Climb Bio",
+    "does": "Tests experimental antibody drugs meant to treat autoimmune kidney and immune diseases; not selling a drug yet."
+  },
+  "COLL": {
+    "name": "Collegium Pharmaceutical",
+    "does": "Sells prescription ADHD stimulants and abuse-deterrent pain medicines through pharmacies."
+  },
+  "GENB": {
+    "name": "Generate Biomedicines",
+    "does": "Uses AI to design protein drugs and is testing an experimental antibody shot for severe asthma; not selling a drug yet."
+  },
+  "JMKE": {
+    "name": "Jersey Mike's",
+    "does": "Franchises sub sandwich shops and collects royalties and ad fees from mostly independently owned locations."
+  },
+  "PHVS": {
+    "name": "Pharvaris",
+    "does": "Tests an experimental daily pill meant to prevent and treat swelling attacks in hereditary angioedema; not selling a drug yet."
+  },
+  "SDGR": {
+    "name": "Schrödinger",
+    "does": "Sells physics-based software that drugmakers use to design molecules, and also runs its own drug-discovery programs."
+  },
+  "WKC": {
+    "name": "World Kinect",
+    "does": "Sells jet fuel, marine bunker fuel, and land fuels to airlines, ships, and industrial customers, and manages the fueling."
+  },
+  "GRML": {
+    "name": "Greenland Mines Ltd. Common Stock",
+    "does": "Explores a rare-earth project and a palladium-gold-platinum project in Greenland, and does not yet mine or sell the metals."
+  },
+  "SKYD": {
+    "name": "Skydance Corporation"
   }
 }

@@ -7,6 +7,8 @@ const THEME_TRACKER = (() => {
         'gold-miners', 'silver-miners', 'copper', 'commodity-mining', 'ai-storage-infra',
         'healthcare-biotech', 'optics-photonics', 'oil-gas', 'mag-7',
     ]);
+    // What the page opens with. Everyone can change these in Filters.
+    const DEFAULTS = { minAdr: 3.5, minDv: 10, minPrice: 3 };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const pct = n => Number.isFinite(n) ? `${n > 0 ? '+' : ''}${n.toFixed(2)}%` : '—';
     const money = n => !Number.isFinite(n) ? '—' : n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : `$${Math.round(n / 1e6)}M`;
@@ -52,10 +54,12 @@ const THEME_TRACKER = (() => {
         return value == null ? `${name} unavailable` : value > 0 ? null : `Not above ${name}`;
     }
 
-    function filterReasons(c, { minAdr = 1.5, minDv = 5, aboveOnly = false, above10 = false, above21 = false, above200 = false, max52 = null } = {}) {
+    function filterReasons(c, { minAdr = DEFAULTS.minAdr, minDv = DEFAULTS.minDv, minPrice = DEFAULTS.minPrice, aboveOnly = false, above10 = false, above21 = false, above200 = false, max52 = null } = {}) {
         return [
             !Number.isFinite(c.adr) ? 'ADR unavailable' : c.adr < minAdr ? `ADR ${c.adr.toFixed(2)}% < ${minAdr}%` : null,
             !Number.isFinite(c.dv) ? 'Average volume unavailable' : c.dv < minDv * 1e6 ? `Avg. volume ${money(c.dv)} < $${minDv}M` : null,
+            // Catalogs published before prices were included have no `last`.
+            Number.isFinite(c.last) && c.last < minPrice ? `Price $${c.last.toFixed(2)} < $${minPrice}` : null,
             maReason(c.ema10, above10, '10 EMA'),
             maReason(c.ema21, above21, '21 EMA'),
             aboveOnly && !(c.ext > 0) ? (c.ext == null ? '50-day SMA unavailable' : 'Not above 50-day SMA') : null,
@@ -68,6 +72,8 @@ const THEME_TRACKER = (() => {
         const { query = '', window: win = 'd', scope = 'all', selected = null } = options;
         const q = query.trim().toLowerCase();
         return (data.themes || []).map(theme => {
+            // Mag 7 always lists all seven; the other filters still apply to it.
+            const filters = theme.id === 'mag-7' ? { ...options, minAdr: 0, minDv: 0, minPrice: 0 } : options;
             const all = theme.tickers.map(t => data.companies[t]).filter(c => c && !String(c.ticker).toUpperCase().endsWith('.A'));
             const liquid = all.filter(c => c.adr >= 3 && c.dv >= 1e8 && Number.isFinite(c.ret?.[win]));
             const mean = liquid.length ? liquid.reduce((sum, c) => sum + c.ret[win], 0) / liquid.length : null;
@@ -77,7 +83,7 @@ const THEME_TRACKER = (() => {
                 const textHit = !q || searchMatch(hay, q);
                 if (!textHit) return false;
                 if (q && compact(c.ticker) === compact(q)) return true;
-                return !filterReasons(c, options).length;
+                return !filterReasons(c, filters).length;
             });
             rows.sort((a, b) => (b.ret?.[win] ?? -Infinity) - (a.ret?.[win] ?? -Infinity) || a.ticker.localeCompare(b.ticker));
             return { ...theme, rows, mean, total: all.length };
@@ -105,6 +111,7 @@ const THEME_TRACKER = (() => {
         const next = { ...current };
         if (Number.isFinite(c.adr)) next.minAdr = Math.min(current.minAdr, Math.floor(c.adr * 2) / 2);
         if (Number.isFinite(c.dv)) next.minDv = Math.min(current.minDv, Math.floor(c.dv / 5e6) * 5);
+        if (Number.isFinite(c.last) && Number.isFinite(current.minPrice)) next.minPrice = Math.min(current.minPrice, Math.floor(c.last));
         if (!(c.ext > 0)) next.aboveOnly = false;
         if (!(c.ema10 > 0)) next.above10 = false;
         if (!(c.ema21 > 0)) next.above21 = false;
@@ -116,9 +123,10 @@ const THEME_TRACKER = (() => {
     }
 
     let data = null, error = false, wired = false, win = 'd', query = '', selected = null, expandAll = false, skipTrackIn = false;
-    let minAdr = 1.5, minDv = 5, aboveOnly = false, above10 = false, above21 = false, above200 = false, max52 = null, pill = null, pillPlaced = false, scope = 'focus', scopePill = null, scopePlaced = false;
+    let { minAdr, minDv, minPrice } = DEFAULTS;
+    let aboveOnly = false, above10 = false, above21 = false, above200 = false, max52 = null, pill = null, pillPlaced = false, scope = 'focus', scopePill = null, scopePlaced = false;
     const $ = id => document.getElementById(`themes-${id}`);
-    const options = () => ({ query, window: win, minAdr, minDv, aboveOnly, above10, above21, above200, max52, selected, scope });
+    const options = () => ({ query, window: win, minAdr, minDv, minPrice, aboveOnly, above10, above21, above200, max52, selected, scope });
     function parseRoute(hash) {
         if (hash.startsWith('#themes/lookup/')) {
             let ticker = hash.slice(15);
@@ -197,9 +205,11 @@ const THEME_TRACKER = (() => {
                 const next = loosenFor(company, options());
                 minAdr = next.minAdr;
                 minDv = next.minDv;
+                minPrice = next.minPrice;
                 aboveOnly = next.aboveOnly;
                 if ($('adr')) $('adr').value = minAdr;
                 if ($('dv')) $('dv').value = minDv;
+                if ($('price')) $('price').value = minPrice;
                 if ($('aboveOnly')) $('aboveOnly').checked = aboveOnly;
                 above10 = next.above10 === false ? false : above10;
                 above21 = next.above21 === false ? false : above21;
@@ -215,7 +225,7 @@ const THEME_TRACKER = (() => {
         const themes = computeThemes(data, options());
         MOTION.setLabel($('counts'), `${count(themes.length, 'theme')} · ${count(new Set(themes.flatMap(t => t.rows.map(c => c.ticker))).size, 'name')}`);
         if ($('belowLegend')) $('belowLegend').hidden = !selected;
-        const active = (minAdr !== 1.5 ? 1 : 0) + (minDv !== 5 ? 1 : 0) + (aboveOnly ? 1 : 0) + (above10 ? 1 : 0) + (above21 ? 1 : 0) + (above200 ? 1 : 0) + (max52 != null ? 1 : 0);
+        const active = (minAdr !== DEFAULTS.minAdr ? 1 : 0) + (minDv !== DEFAULTS.minDv ? 1 : 0) + (minPrice !== DEFAULTS.minPrice ? 1 : 0) + (aboveOnly ? 1 : 0) + (above10 ? 1 : 0) + (above21 ? 1 : 0) + (above200 ? 1 : 0) + (max52 != null ? 1 : 0);
         $('filterBadge').textContent = active || '';
         $('filterBadge').hidden = !active;
         renderFeedback();
@@ -226,7 +236,8 @@ const THEME_TRACKER = (() => {
     function applyFilters() {
         minAdr = Math.max(0, Number($('adr').value) || 0);
         minDv = Math.max(0, Number($('dv').value) || 0);
-        $('adr').value = minAdr; $('dv').value = minDv;
+        minPrice = Math.max(0, Number($('price').value) || 0);
+        $('adr').value = minAdr; $('dv').value = minDv; $('price').value = minPrice;
         const raw52 = $('near52').value.trim();
         max52 = raw52 === '' ? null : Math.max(0, Number(raw52));
         if (max52 != null && !Number.isFinite(max52)) max52 = null;
@@ -327,6 +338,7 @@ const THEME_TRACKER = (() => {
                 const c = data.companies[reveal.dataset.reveal];
                 $('adr').value = Math.min(minAdr, Math.floor(c.adr * 2) / 2);
                 $('dv').value = Math.min(minDv, Math.floor(c.dv / 5e6) * 5);
+                if (Number.isFinite(c.last)) $('price').value = Math.min(minPrice, Math.floor(c.last));
                 if (!(c.ext > 0)) $('aboveOnly').checked = false;
                 if (!(c.ema10 > 0)) $('above10').checked = false;
                 if (!(c.ema21 > 0)) $('above21').checked = false;
@@ -373,9 +385,9 @@ const THEME_TRACKER = (() => {
             if (open) { setFilters(false); $('filterToggle').setAttribute('aria-expanded', 'false'); }
             $('aboutToggle').setAttribute('aria-expanded', String(open));
         });
-        for (const id of ['adr', 'dv', 'near52', 'aboveOnly', 'above10', 'above21', 'above200']) $(id).addEventListener('change', applyFilters);
+        for (const id of ['adr', 'dv', 'price', 'near52', 'aboveOnly', 'above10', 'above21', 'above200']) $(id).addEventListener('change', applyFilters);
         $('reset').addEventListener('click', () => {
-            $('adr').value = 1.5; $('dv').value = 5; $('near52').value = '';
+            $('adr').value = DEFAULTS.minAdr; $('dv').value = DEFAULTS.minDv; $('price').value = DEFAULTS.minPrice; $('near52').value = '';
             for (const id of ['aboveOnly', 'above10', 'above21', 'above200']) $(id).checked = false;
             applyFilters();
         });
@@ -420,10 +432,10 @@ const THEME_TRACKER = (() => {
             const coverage = $('coverage');
             if (coverage) {
                 const missing = Object.values(data.companies).filter(c => !c.does).length;
-                coverage.textContent = `${count(Object.keys(data.companies).length - missing, 'company description')} available. ${count((data.unassigned || []).length, 'scan match')} awaiting a theme assignment.`;
+                coverage.textContent = `${count(Object.keys(data.companies).length - missing, 'company description')} available.${data.unassigned?.length ? ` ${count(data.unassigned.length, 'scan match')} awaiting a theme assignment.` : ''}`;
             }
             render();
         }).catch(() => { error = true; data = null; render(); });
     }
-    return { init, render, computeThemes, filterReasons, parseRoute, themeForTicker, tickersLine, loosenFor, searchMatch, FOCUSED, WINDOWS };
+    return { init, render, computeThemes, filterReasons, parseRoute, themeForTicker, tickersLine, loosenFor, searchMatch, DEFAULTS, FOCUSED, WINDOWS };
 })();
