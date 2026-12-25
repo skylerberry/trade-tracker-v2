@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-10-09",
+  "asOf": "2026-12-25",
   "themes": [
     {
       "id": "healthcare-biotech",
@@ -11,23 +11,25 @@
         "ABVX",
         "ACAD",
         "ACHC",
+        "ADMA",
         "ADPT",
+        "ADRX",
         "ADUS",
-        "ADVB",
         "AGIO",
         "AGL",
         "AHCO",
         "ALGN",
         "ALHC",
         "ALKS",
+        "ALMR",
         "ALMS",
         "ALNY",
-        "AMIX",
         "AMLX",
         "AMN",
         "AMRX",
         "ANAB",
         "ANIP",
+        "ARDX",
         "ARGX",
         "ARQT",
         "ARWR",
@@ -35,6 +37,8 @@
         "ATEC",
         "ATRC",
         "AVAH",
+        "AVBP",
+        "AVLN",
         "AXGN",
         "AXSM",
         "AZTA",
@@ -49,36 +53,45 @@
         "BIIB",
         "BIO",
         "BKD",
-        "BLFS",
         "BLLN",
         "BLTE",
-        "BMA",
         "BMRN",
         "BNTX",
         "BRKR",
+        "BRVE",
         "BSX",
         "BTSG",
         "CAH",
         "CAI",
         "CAPR",
+        "CBIO",
+        "CDNA",
         "CELC",
+        "CGEM",
         "CGON",
         "CHE",
         "CLDX",
+        "CLOV",
         "CLYM",
         "CMPS",
         "CNC",
+        "CNMD",
+        "COAG",
         "COGT",
         "COLL",
+        "CON",
         "COO",
         "COR",
         "CORT",
         "CRL",
         "CRSP",
+        "CRVS",
+        "CSTL",
+        "CTY",
         "CYTK",
         "DFTX",
         "DHR",
-        "DLB",
+        "DMRA",
         "DNLI",
         "DNTH",
         "DOCS",
@@ -94,8 +107,7 @@
         "EWTX",
         "EXEL",
         "EYE",
-        "EYPT",
-        "FIGS",
+        "FRNM",
         "FTRE",
         "GENB",
         "GH",
@@ -114,6 +126,7 @@
         "HROW",
         "HTFL",
         "HUM",
+        "IAM",
         "IBRX",
         "ICLR",
         "ICUI",
@@ -124,9 +137,7 @@
         "IMVT",
         "INBX",
         "INCY",
-        "INDV",
-        "INGM",
-        "INSM",
+        "INSP",
         "IONS",
         "IOVA",
         "IQV",
@@ -134,19 +145,26 @@
         "IRTC",
         "ISRG",
         "JAZZ",
+        "KARD",
+        "KLRA",
+        "KMTS",
         "KNSA",
         "KOD",
         "KRYS",
         "KURA",
         "KYMR",
+        "LBRX",
         "LEGN",
         "LFST",
         "LGND",
         "LH",
         "LIVN",
         "LLY",
+        "LMAT",
         "LQDA",
+        "LYCA",
         "MANE",
+        "MAZE",
         "MBX",
         "MCK",
         "MD",
@@ -157,9 +175,9 @@
         "MLTX",
         "MLYS",
         "MMED",
+        "MNKD",
         "MNPR",
         "MOH",
-        "MPT",
         "MRK",
         "MRNA",
         "MRVI",
@@ -177,51 +195,50 @@
         "NUVB",
         "NVAX",
         "NVCR",
+        "NVO",
         "NVST",
         "OCUL",
+        "OLMA",
         "OMCL",
         "OMDA",
         "OMER",
+        "ORIC",
         "ORKA",
         "OSCR",
         "PACS",
         "PBH",
+        "PBLS",
         "PCVX",
-        "PFSA",
+        "PEPG",
         "PGEN",
         "PGNY",
         "PHVS",
-        "PMI",
         "PODD",
         "PRAX",
+        "PRCT",
         "PRGO",
         "PRVA",
-        "PSNL",
         "PTCT",
         "PTGX",
         "PVLA",
         "QDEL",
-        "QGEN",
         "QURE",
+        "RAPP",
         "RARE",
         "RCUS",
         "RDNT",
         "REPL",
         "RGEN",
-        "RHP",
+        "RIGL",
         "RLAY",
         "RMD",
         "ROIV",
         "RVMD",
         "RVTY",
         "RXRX",
-        "RYTM",
         "SDGR",
-        "SGRY",
-        "SION",
-        "SLN",
+        "SEPN",
         "SLS",
-        "SMCIP",
         "SMMT",
         "SNDX",
         "SOLV",
@@ -230,21 +247,22 @@
         "STAA",
         "STOK",
         "SUPN",
+        "SVRA",
         "SYK",
         "SYRE",
         "TARS",
         "TDOC",
         "TEM",
-        "TENX",
+        "TFX",
         "TGTX",
         "THC",
         "TMDX",
         "TMO",
         "TNDM",
         "TNGX",
-        "TNON",
         "TRAX",
         "TRVI",
+        "TSHA",
         "TVTX",
         "TWST",
         "TXG",
@@ -256,9 +274,12 @@
         "VCEL",
         "VCYT",
         "VERA",
+        "VIR",
         "VKTX",
+        "VOR",
         "VRDN",
         "VRTX",
+        "VSTM",
         "VTRS",
         "WAT",
         "WAY",
@@ -269,7 +290,8 @@
         "ZBH",
         "ZBIO",
         "ZLAB",
-        "ZTS"
+        "ZTS",
+        "ZYME"
       ]
     },
     {
@@ -288,9 +310,13 @@
         "GEN",
         "TENB",
         "QLYS",
-        "VRNS",
         "NTSK",
-        "SAIL"
+        "SAIL",
+        "RPD",
+        "NET",
+        "AKAM",
+        "CVLT",
+        "ATEN"
       ]
     },
     {
@@ -418,7 +444,10 @@
         "PURR",
         "ASST",
         "BULL",
-        "GLXY"
+        "GLXY",
+        "BMA",
+        "MPT",
+        "PRCH"
       ]
     },
     {
@@ -461,26 +490,21 @@
         "TRI",
         "SNAP",
         "PCOR",
-        "PTC",
         "FROG",
         "GWRE",
-        "LDOS",
         "MANH",
         "DOCU",
         "NTNX",
         "PAYC",
-        "CACI",
         "DUOL",
         "EPAM",
         "GTLB",
         "JKHY",
-        "BAH",
         "MNDY",
         "DBX",
         "RNG",
         "MTCH",
         "WIX",
-        "BILL",
         "KVYO",
         "TTAN",
         "PCTY",
@@ -488,13 +512,10 @@
         "FRSH",
         "BSY",
         "FIVN",
-        "BRZE",
         "NAVN",
-        "NSIT",
         "HURN",
         "RZLV",
         "GTM",
-        "WLDN",
         "META",
         "APP",
         "RDDT",
@@ -502,15 +523,12 @@
         "TTD",
         "PINS",
         "CVLT",
-        "FCN",
         "BZ",
         "INOD",
-        "RHI",
         "G",
         "EXLS",
         "APPF",
         "GLOB",
-        "CCC",
         "NICE",
         "KD",
         "WK",
@@ -528,7 +546,6 @@
         "CERT",
         "INTA",
         "AVPT",
-        "RPD",
         "ALKT",
         "AMPL",
         "CXM",
@@ -542,25 +559,28 @@
         "CLBT",
         "ATEN",
         "GRPN",
-        "XMTR",
         "CNXC",
-        "TNET",
-        "NSP",
-        "MAN",
         "COUR",
         "MORN",
         "IDCC",
         "FA",
-        "FTDR",
-        "CALX",
         "BAND",
         "CARG",
         "TDC",
         "NIQ",
-        "PRCH",
-        "CRAI",
         "GRND",
-        "BB"
+        "BB",
+        "ANT",
+        "SAP",
+        "BSP",
+        "OCTV",
+        "LFTO",
+        "PEGA",
+        "DSGX",
+        "IBM",
+        "ROP",
+        "VIA",
+        "ACIW"
       ]
     },
     {
@@ -569,7 +589,6 @@
       "tickers": [
         "NET",
         "FSLY",
-        "CDNA",
         "AKAM",
         "CDNL"
       ]
@@ -584,18 +603,12 @@
         "HPE",
         "NTAP",
         "P",
-        "CDW",
         "SNDK",
         "STX",
         "WDC",
-        "GLW",
         "PENG",
-        "POET",
-        "IPGP",
-        "LPTH",
-        "LITE",
-        "COHR",
-        "AAOI"
+        "QMCO",
+        "CLS"
       ]
     },
     {
@@ -751,7 +764,8 @@
         "WRBY",
         "WSM",
         "YETI",
-        "GME"
+        "GME",
+        "FIGS"
       ]
     },
     {
@@ -778,7 +792,8 @@
         "SEI",
         "SPXC",
         "VRT",
-        "INIO"
+        "INIO",
+        "FLNC"
       ]
     },
     {
@@ -793,10 +808,6 @@
       "id": "electronics-manufacturing",
       "name": "Electronics Manufacturing",
       "tickers": [
-        "PEGA",
-        "TFX",
-        "DSGX",
-        "INSP",
         "FLEX",
         "TTMI",
         "JBL",
@@ -818,7 +829,8 @@
       "tickers": [
         "BLZE",
         "DOCN",
-        "GDDY"
+        "GDDY",
+        "RXT"
       ]
     },
     {
@@ -826,7 +838,6 @@
       "name": "Gaming",
       "tickers": [
         "U",
-        "SBET",
         "CRSR",
         "TTWO",
         "RBLX",
@@ -849,7 +860,6 @@
         "MP",
         "CLF",
         "AA",
-        "TECK",
         "ALM",
         "CENX",
         "SQM",
@@ -858,14 +868,12 @@
         "BTU",
         "CNR",
         "TMC",
-        "ARIS",
         "METC",
         "CRS",
         "STLD",
         "USAR",
         "RS",
         "CMC",
-        "HIVE",
         "CRML",
         "KALU",
         "UAMY",
@@ -873,9 +881,10 @@
         "MTRN",
         "GGB",
         "TX",
-        "KNF",
         "SBSW",
-        "GRML"
+        "GRML",
+        "CSTM",
+        "ALOY"
       ]
     },
     {
@@ -909,9 +918,8 @@
         "KTOS",
         "RCAT",
         "DPRO",
-        "UAVS",
         "SWMR",
-        "LPTH"
+        "AVEX"
       ]
     },
     {
@@ -919,28 +927,21 @@
       "name": "Space & Satellite",
       "tickers": [
         "SPCX",
-        "EMBJ",
         "VOYG",
         "SATL",
         "SPCE",
         "RKLB",
         "ASTS",
-        "HWM",
         "RDW",
         "LUNR",
         "VSAT",
         "PL",
-        "HXL",
-        "SARO",
-        "VSEC",
         "FLY",
-        "ATRO",
-        "CSTM",
         "MDA",
         "YSS",
-        "RXT",
         "BKSY",
-        "AADX"
+        "HAWK",
+        "TSAT"
       ]
     },
     {
@@ -952,7 +953,6 @@
         "NVDA",
         "SNPS",
         "SWKS",
-        "QRVO",
         "PI",
         "AMD",
         "INTC",
@@ -1001,10 +1001,7 @@
         "UCTT",
         "CRUS",
         "ALGM",
-        "EXP",
         "ACMR",
-        "SYNA",
-        "LASR",
         "CAMT",
         "DIOD",
         "ICHR",
@@ -1022,7 +1019,11 @@
         "MRAM",
         "OLED",
         "KLIC",
-        "AXTI"
+        "AXTI",
+        "TSM",
+        "ASML",
+        "AOSL",
+        "AIP"
       ]
     },
     {
@@ -1038,13 +1039,12 @@
         "BTE",
         "CHRD",
         "CLMT",
+        "CNX",
         "CRC",
         "CRGY",
         "CRK",
-        "CTRI",
         "CVE",
         "CVI",
-        "CWEN",
         "DHT",
         "DINO",
         "DK",
@@ -1054,13 +1054,13 @@
         "ECO",
         "EQT",
         "FANG",
-        "FLNC",
+        "FLOC",
         "FRO",
-        "FRVO",
         "FTI",
         "GLNG",
         "GPOR",
         "HAL",
+        "HOS",
         "HP",
         "INSW",
         "INVX",
@@ -1074,11 +1074,11 @@
         "MPC",
         "MTDR",
         "MUR",
-        "MWH",
         "NAT",
         "NBR",
         "NE",
         "NESR",
+        "NEXT",
         "NOG",
         "NOV",
         "OII",
@@ -1097,7 +1097,6 @@
         "SDRL",
         "SLB",
         "SM",
-        "SOC",
         "STNG",
         "SU",
         "TALO",
@@ -1105,16 +1104,18 @@
         "TNK",
         "TPL",
         "TRGP",
-        "VAL",
+        "TTI",
+        "VET",
         "VG",
         "VIST",
         "VLO",
+        "WBI",
         "WFRD",
         "WHD",
         "WKC",
         "WMB",
         "WTTR",
-        "XPON",
+        "XPRO",
         "YPF"
       ]
     },
@@ -1162,14 +1163,27 @@
         "STN",
         "PSN",
         "AMTM",
-        "TPC"
+        "TPC",
+        "CTRI",
+        "WLDN"
       ]
     },
     {
       "id": "optics-photonics",
       "name": "Optics / Photonics",
       "tickers": [
-        "FN"
+        "AAOI",
+        "AXTI",
+        "CIEN",
+        "COHR",
+        "FN",
+        "GLW",
+        "IPGP",
+        "LASR",
+        "LITE",
+        "LPTH",
+        "POET",
+        "VIAV"
       ]
     },
     {
@@ -1184,7 +1198,8 @@
         "RAL",
         "BMI",
         "ITRI",
-        "DGII"
+        "DGII",
+        "XMTR"
       ]
     },
     {
@@ -1192,12 +1207,14 @@
       "name": "Quantum Computing",
       "tickers": [
         "INFQ",
-        "QMCO",
         "IONQ",
         "QBTS",
         "RGTI",
         "QUBT",
-        "QNT"
+        "QNT",
+        "IQMX",
+        "PSQL",
+        "XNDU"
       ]
     },
     {
@@ -1208,7 +1225,8 @@
         "BTCT",
         "RIOT",
         "CLSK",
-        "BTDR"
+        "BTDR",
+        "HIVE"
       ]
     },
     {
@@ -1219,7 +1237,8 @@
         "CRWV",
         "IREN",
         "SHAZ",
-        "WYFI"
+        "WYFI",
+        "BRUN"
       ]
     },
     {
@@ -1234,7 +1253,8 @@
         "RUN",
         "SHLS",
         "ARRY",
-        "CSIQ"
+        "CSIQ",
+        "MWH"
       ]
     },
     {
@@ -1250,7 +1270,6 @@
         "BG",
         "FMC",
         "AGM",
-        "ADMA",
         "SMG",
         "GPRE",
         "ANDE",
@@ -1278,7 +1297,17 @@
         "LOAR",
         "DCO",
         "VVX",
-        "ESE"
+        "ESE",
+        "EMBJ",
+        "HWM",
+        "HXL",
+        "SARO",
+        "VSEC",
+        "ATRO",
+        "AADX",
+        "LDOS",
+        "CACI",
+        "BAH"
       ]
     },
     {
@@ -1290,12 +1319,12 @@
         "PAAS",
         "CDE",
         "EXK",
-        "FSM",
         "SVM",
         "ASM",
         "AYA",
         "VZLA",
-        "USAS"
+        "USAS",
+        "SSMR"
       ]
     },
     {
@@ -1322,7 +1351,8 @@
         "ATAT",
         "PRKS",
         "OSW",
-        "PAC"
+        "PAC",
+        "RHP"
       ]
     },
     {
@@ -1345,7 +1375,8 @@
         "UNIT",
         "EXTR",
         "UI",
-        "NN"
+        "NN",
+        "CALX"
       ]
     },
     {
@@ -1436,7 +1467,8 @@
         "JOYY",
         "WLY",
         "LION",
-        "SKYD"
+        "SKYD",
+        "DLB"
       ]
     },
     {
@@ -1466,7 +1498,9 @@
         "TOL",
         "SITE",
         "MLI",
-        "REZI"
+        "REZI",
+        "EXP",
+        "KNF"
       ]
     },
     {
@@ -1476,35 +1510,33 @@
         "PRCT",
         "AUR",
         "OUST",
-        "WETO",
         "SYM",
         "AEVA",
         "PONY",
-        "HSAI"
+        "HSAI",
+        "AGLT",
+        "SERV",
+        "WRD"
       ]
     },
     {
       "id": "unclustered",
       "name": "Unclustered",
       "tickers": [
-        "ACIW",
         "ADTN",
         "ALH",
-        "ALOY",
         "AMPX",
         "ANDG",
         "AOS",
         "ARXS",
         "ASH",
         "ATEX",
-        "AVEX",
         "AYI",
         "BABA",
         "BATRK",
         "BFAM",
         "BIYA",
         "BRSL",
-        "BRUN",
         "CACC",
         "CALY",
         "CAR",
@@ -1512,8 +1544,6 @@
         "CBT",
         "CCI",
         "CLRO",
-        "CNMD",
-        "CON",
         "CPA",
         "CVSA",
         "CXW",
@@ -1541,12 +1571,10 @@
         "GPK",
         "H",
         "HAPN",
-        "HAWK",
         "HNI",
         "HPE.PRC",
         "HTZ",
         "HUBB",
-        "IBM",
         "INLF",
         "IP",
         "IPST",
@@ -1556,7 +1584,6 @@
         "LBTYA",
         "LEN",
         "LINC",
-        "LMAT",
         "LOPE",
         "LRN",
         "LTH",
@@ -1570,11 +1597,9 @@
         "MZTI",
         "NCRA",
         "NVEC",
-        "NVO",
         "NWPX",
         "NWS",
         "NYT",
-        "OCTV",
         "OI",
         "OPLN",
         "ORCL.PRD",
@@ -1628,10 +1653,10 @@
         "FCX",
         "SCCO",
         "HBM",
-        "AUGO",
         "TGB",
         "ERO",
-        "IE"
+        "IE",
+        "TECK"
       ]
     },
     {
@@ -1668,8 +1693,7 @@
         "DASH",
         "CART",
         "LYFT",
-        "GRAB",
-        "SERV"
+        "GRAB"
       ]
     },
     {
@@ -1683,7 +1707,10 @@
         "ARW",
         "SNX",
         "AIT",
-        "DXPE"
+        "DXPE",
+        "CDW",
+        "INGM",
+        "NSIT"
       ]
     },
     {
@@ -1727,7 +1754,9 @@
         "HE",
         "TAC",
         "SBS",
-        "BEPC"
+        "BEPC",
+        "FRVO",
+        "CWEN"
       ]
     },
     {
@@ -1787,8 +1816,19 @@
       "id": "crypto",
       "name": "Crypto / Blockchain",
       "tickers": [
+        "ASST",
         "BLSH",
-        "ETOR"
+        "BMNR",
+        "COIN",
+        "CRCL",
+        "ETOR",
+        "FWDI",
+        "GLXY",
+        "MSTR",
+        "PURR",
+        "SBET",
+        "SECZ",
+        "XXI"
       ]
     },
     {
@@ -1817,7 +1857,16 @@
         "NG",
         "PPTA",
         "SA",
-        "SSRM"
+        "SSRM",
+        "ARIS",
+        "AUGO",
+        "FSM",
+        "OGC",
+        "AAUC",
+        "TFPM",
+        "MUX",
+        "SKE",
+        "CDE"
       ]
     }
   ]
