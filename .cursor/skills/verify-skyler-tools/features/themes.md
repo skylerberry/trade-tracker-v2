@@ -8,7 +8,7 @@ Browse-first theme tracker. Nav label **Themes**. Data: `data/daily-scan.json` (
 - Focused / All `#themesView .scope [data-seg]`
 - Windows Daily / 1W / 1M / 3M / 6M / YTD `#themesView .windows [data-win]`
 - Search `#themes-search` (ticker, name, Does, theme; aliases like `semis`)
-- Filters `#themes-filterToggle` → `#themes-adr` `#themes-dv` `#themes-near52` MA checkboxes
+- Filters `#themes-filterToggle` → `#themes-adr` `#themes-dv` `#themes-price` `#themes-near52` MA checkboxes
 - Theme rows `button.tracker-row[data-theme="<id>"]` → `#themes/<id>`
 - Lookup `#themes/lookup/NVDA` (from a ticker in Calculator)
 - Copy tickers / copy Does / **Size trade** inside an open name

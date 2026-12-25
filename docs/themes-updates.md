@@ -1,5 +1,17 @@
 # Themes tracker and daily refresh
 
+## How it runs once the cloud update takes over
+
+`data/theme-roster.json` is the one list of themes and tickers. Everything else on the page is rebuilt from it and Alpaca daily prices, with nothing from a Mac.
+
+- **Change a theme:** edit its `tickers`, run `python3 scripts/refresh-themes.py --check --prices` to see what changed and whether each new ticker trades, then push. The page changes when the next run rebuilds the data.
+- **Weekday run:** `bash scripts/publish-themes.sh` refreshes, runs the tests, pushes the two data files to `main` and looks at the live site. `--dry-run` stops before the commit.
+- **What stops a run:** a typo or repeat in the list, prices for fewer than 90% of tickers, a missing Mag 7 name, SPY or QQQ, an old session, numbers far from the last page, or a failing test. The last good page stays up.
+- **Opening filters:** 3.5% ADR, $10M average volume and $3, in `DEFAULTS` in `themes.js`. Every ticker is in the data, so visitors can loosen them. Mag 7 always shows.
+- **Company text:** `data/company-descriptions.json`.
+
+The sections below describe the earlier Mac job, `scripts/update-themes.py`.
+
 **Working copy:** `/Users/skylerberry/Projects/skyler-tools-publish`  
 (`skyler-tools-v2` is a stale checkout. Do not compile or refresh Themes there.)
 
